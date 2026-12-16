@@ -1,116 +1,926 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRM Voice Recorder</title>
+<meta name="theme-color" content="#14243a">
+<title>AI Networking CRM</title>
+
 <style>
-body{font-family:Arial;max-width:500px;margin:40px auto;padding:20px;text-align:center}
-button{width:100%;padding:18px;margin:10px 0;font-size:18px;border:0;border-radius:8px;background:#1769aa;color:white}
-button:disabled{background:#999}
-#status{margin:20px;font-size:16px}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  font-family: Arial, sans-serif;
+  background: #f2f5f9;
+  color: #172334;
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+
+header {
+  background: #14243a;
+  color: white;
+  padding: 22px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+
+header h1 {
+  margin: 0 0 7px;
+  font-size: 25px;
+}
+
+header p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 13px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 9px rgba(0,0,0,.05);
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0 0 15px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 13px 0 6px;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd5df;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 16px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 12px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #1769d2;
+  color: white;
+}
+
+.secondary {
+  background: #e8eef6;
+  color: #172334;
+}
+
+.success {
+  background: #13804b;
+  color: white;
+}
+
+.danger {
+  background: #b83232;
+  color: white;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.status {
+  display: none;
+  padding: 13px;
+  border-radius: 8px;
+  margin: 14px 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.status.info {
+  display: block;
+  background: #e8f1ff;
+  color: #174b89;
+}
+
+.status.error {
+  display: block;
+  background: #fdeaea;
+  color: #a32626;
+}
+
+.status.ok {
+  display: block;
+  background: #e5f7ed;
+  color: #12643b;
+}
+
+#recordingTime {
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 12px;
+}
+
+#recordingPlayback {
+  width: 100%;
+  margin-top: 12px;
+}
+
+#cardPreview {
+  max-width: 100%;
+  max-height: 250px;
+  display: none;
+  margin: 12px auto;
+  border-radius: 8px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.small {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+@media(max-width: 540px) {
+  body { padding: 10px; }
+  .card { padding: 15px; }
+  .field-grid { grid-template-columns: 1fr; }
+  header h1 { font-size: 22px; }
+}
 </style>
 </head>
+
 <body>
-<h2>CRM Voice Recorder</h2>
-<button id="start">🎙 START RECORDING</button>
-<button id="stop" disabled>⏹ STOP RECORDING</button>
-<div id="status">Ready</div>
-<audio id="playback" controls style="width:100%;display:none"></audio>
-<button id="send" disabled>SEND TO CRM</button>
+
+<div class="container">
+
+<header>
+  <h1>AI Networking CRM</h1>
+  <p>Capture business cards, record conversations and build your network.</p>
+</header>
+
+<div id="status" class="status"></div>
+
+<section class="card">
+  <h2>1. Business Card</h2>
+
+  <label for="cardFile">Upload business card</label>
+  <input
+    type="file"
+    id="cardFile"
+    accept="image/*,.pdf,application/pdf"
+  >
+
+  <img id="cardPreview" alt="Business card preview">
+
+  <p id="cardFileName" class="small">No card selected.</p>
+</section>
+
+
+<section class="card">
+  <h2>2. Record Conversation</h2>
+
+  <p class="small">
+    Record your conversation with the contact. The AI will transcribe
+    and summarise it along with the business card.
+  </p>
+
+  <div class="button-row">
+    <button id="startRecording" class="primary">
+      START RECORDING
+    </button>
+
+    <button id="stopRecording" class="danger" disabled>
+      STOP RECORDING
+    </button>
+  </div>
+
+  <div id="recordingTime">00:00</div>
+
+  <audio id="recordingPlayback" controls class="hidden"></audio>
+
+  <button id="deleteRecording" class="secondary hidden">
+    Delete Recording
+  </button>
+</section>
+
+
+<section class="card">
+  <h2>3. Additional Notes</h2>
+
+  <label for="notes">Your notes about the conversation</label>
+  <textarea
+    id="notes"
+    placeholder="Example: Met at trade show. Interested in discussing distribution partnership."
+  ></textarea>
+
+  <button id="analyseButton" class="primary">
+    ANALYSE BUSINESS CARD WITH AI
+  </button>
+</section>
+
+
+<section id="resultsSection" class="card hidden">
+
+  <h2>4. AI Extracted Contact Details</h2>
+
+  <p class="small">
+    Review and correct the extracted information before saving.
+  </p>
+
+  <div class="field-grid">
+
+    <div>
+      <label>Name</label>
+      <input id="name">
+    </div>
+
+    <div>
+      <label>Designation</label>
+      <input id="designation">
+    </div>
+
+    <div>
+      <label>Company</label>
+      <input id="company">
+    </div>
+
+    <div>
+      <label>Mobile</label>
+      <input id="mobile" type="tel">
+    </div>
+
+    <div>
+      <label>Landline</label>
+      <input id="landline" type="tel">
+    </div>
+
+    <div>
+      <label>Fax</label>
+      <input id="fax">
+    </div>
+
+    <div>
+      <label>Email</label>
+      <input id="email" type="email">
+    </div>
+
+    <div>
+      <label>Website</label>
+      <input id="website">
+    </div>
+
+    <div>
+      <label>Country</label>
+      <input id="country">
+    </div>
+
+    <div>
+      <label>Language</label>
+      <input id="language">
+    </div>
+
+  </div>
+
+  <label>Address</label>
+  <textarea id="address"></textarea>
+
+  <label>Voice Transcript</label>
+  <textarea id="voiceTranscript"></textarea>
+
+  <label>AI Conversation Summary</label>
+  <textarea id="summary"></textarea>
+
+  <label>Potential Business Opportunities</label>
+  <textarea id="opportunities"></textarea>
+
+  <label>Follow-up</label>
+  <textarea id="followup"></textarea>
+
+  <button id="saveButton" class="success">
+    SAVE CONTACT TO CRM
+  </button>
+
+</section>
+
+
+<section class="card">
+  <h2>5. How It Works</h2>
+
+  <p class="small">
+    Business card and recording are sent securely through the CRM
+    backend for AI analysis. Once saved, contact information is stored
+    in your central Google Sheets database and the original card is
+    stored in Google Drive.
+  </p>
+</section>
+
+</div>
+
 
 <script>
-let recorder, chunks=[], audioBlob, stream;
 
-const $ = id => document.getElementById(id);
-const status = $('status');
+const API_URL =
+  "https://networking-crm-api.jshah1971.workers.dev/";
 
-$('start').onclick = async () => {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({audio:true});
 
-    let mime = '';
-    for (const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm']) {
-      if (MediaRecorder.isTypeSupported(t)) {
-        mime = t;
-        break;
-      }
-    }
+let selectedCard = null;
+let cardBase64 = "";
+let voiceBase64 = "";
+let voiceMime = "";
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingBlob = null;
+let recordingInterval = null;
+let recordingSeconds = 0;
+let currentAnalysis = null;
 
-    recorder = mime
-      ? new MediaRecorder(stream,{mimeType:mime})
-      : new MediaRecorder(stream);
 
-    chunks=[];
-    recorder.ondataavailable = e => {
-      if(e.data.size) chunks.push(e.data);
+const statusBox = document.getElementById("status");
+
+
+function showStatus(message, type = "info") {
+  statusBox.textContent = message;
+  statusBox.className = "status " + type;
+  statusBox.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+}
+
+
+function clearStatus() {
+  statusBox.textContent = "";
+  statusBox.className = "status";
+}
+
+
+function setBusy(button, busy, busyText) {
+  if (busy) {
+    button.dataset.originalText = button.textContent;
+    button.textContent = busyText;
+    button.disabled = true;
+  } else {
+    button.textContent =
+      button.dataset.originalText || button.textContent;
+    button.disabled = false;
+  }
+}
+
+
+function fileToBase64(file) {
+
+  return new Promise((resolve, reject) => {
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const result = reader.result;
+      resolve(result.split(",")[1]);
     };
 
-    recorder.onstop = () => {
-      audioBlob = new Blob(chunks,{type:recorder.mimeType});
-      $('playback').src=URL.createObjectURL(audioBlob);
-      $('playback').style.display='block';
-      $('send').disabled=false;
-      $('start').disabled=false;
-      stream.getTracks().forEach(t=>t.stop());
-      status.textContent='Recording ready.';
+    reader.onerror = () => {
+      reject(new Error("Unable to read selected file."));
     };
 
-    recorder.start();
-    $('start').disabled=true;
-    $('stop').disabled=false;
-    status.textContent='🔴 Recording...';
+    reader.readAsDataURL(file);
 
-  } catch(e) {
-    status.textContent='Microphone error: '+e.message;
-  }
-};
+  });
 
-$('stop').onclick = () => {
-  if(recorder && recorder.state==='recording') {
-    recorder.stop();
-    $('stop').disabled=true;
-  }
-};
+}
 
-$('send').onclick = () => {
-  if(!audioBlob) return;
 
-  if(!window.opener || window.opener.closed) {
-    status.textContent='CRM window not found. Open recorder from the CRM.';
-    return;
-  }
+// --------------------------------------------------
+// BUSINESS CARD UPLOAD
+// --------------------------------------------------
 
-  $('send').disabled=true;
-  status.textContent='Sending recording to CRM...';
+document.getElementById("cardFile").addEventListener(
+  "change",
+  async function(event) {
 
-  const reader=new FileReader();
+    clearStatus();
 
-  reader.onload=()=>{
-    const base64=reader.result.split(',')[1];
+    selectedCard = event.target.files[0] || null;
+    cardBase64 = "";
 
-    if(base64.length>11000000) {
-      status.textContent='Recording too large. Record a shorter conversation.';
-      $('send').disabled=false;
+    const preview = document.getElementById("cardPreview");
+    const filename = document.getElementById("cardFileName");
+
+    preview.style.display = "none";
+    preview.src = "";
+
+    if (!selectedCard) {
+      filename.textContent = "No card selected.";
       return;
     }
 
-    window.opener.postMessage({
-      type:'CRM_AUDIO_RECORDING',
-      audio:base64,
-      mime:audioBlob.type || 'audio/mp4'
-    },'*');
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf"
+    ];
 
-    status.textContent='Recording sent to CRM. You can close this window.';
-    setTimeout(()=>window.close(),1000);
-  };
+    if (!allowedTypes.includes(selectedCard.type)) {
+      selectedCard = null;
+      event.target.value = "";
+      showStatus("Unsupported file. Use JPG, PNG, WEBP or PDF.", "error");
+      return;
+    }
 
-  reader.onerror=()=>{
-    status.textContent='Could not prepare recording.';
-    $('send').disabled=false;
-  };
+    if (selectedCard.size > 8 * 1024 * 1024) {
+      selectedCard = null;
+      event.target.value = "";
+      showStatus("Business card must be smaller than 8 MB.", "error");
+      return;
+    }
 
-  reader.readAsDataURL(audioBlob);
-};
+    try {
+
+      cardBase64 = await fileToBase64(selectedCard);
+
+      filename.textContent =
+        selectedCard.name +
+        " (" +
+        (selectedCard.size / 1024).toFixed(0) +
+        " KB)";
+
+      if (selectedCard.type.startsWith("image/")) {
+        preview.src = URL.createObjectURL(selectedCard);
+        preview.style.display = "block";
+      }
+
+      showStatus("Business card ready.", "ok");
+
+    } catch (error) {
+
+      selectedCard = null;
+      showStatus(error.message, "error");
+
+    }
+
+  }
+);
+
+
+// --------------------------------------------------
+// AUDIO RECORDING
+// --------------------------------------------------
+
+document.getElementById("startRecording").addEventListener(
+  "click",
+  async function() {
+
+    clearStatus();
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+      showStatus(
+        "Microphone recording is not supported by this browser.",
+        "error"
+      );
+
+      return;
+    }
+
+    try {
+
+      const stream =
+        await navigator.mediaDevices.getUserMedia({
+          audio: true
+        });
+
+      let options = {};
+
+      if (MediaRecorder.isTypeSupported("audio/mp4")) {
+        options.mimeType = "audio/mp4";
+      } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+        options.mimeType = "audio/webm";
+      }
+
+      mediaRecorder = new MediaRecorder(stream, options);
+
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = function(event) {
+        if (event.data && event.data.size > 0) {
+          audioChunks.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = function() {
+
+        recordingBlob = new Blob(
+          audioChunks,
+          {
+            type: mediaRecorder.mimeType || "audio/mp4"
+          }
+        );
+
+        voiceMime = recordingBlob.type;
+
+        const playback =
+          document.getElementById("recordingPlayback");
+
+        playback.src = URL.createObjectURL(recordingBlob);
+        playback.classList.remove("hidden");
+
+        document.getElementById("deleteRecording")
+          .classList.remove("hidden");
+
+        stream.getTracks().forEach(track => track.stop());
+
+        showStatus("Recording captured successfully.", "ok");
+
+      };
+
+      mediaRecorder.start();
+
+      recordingSeconds = 0;
+
+      document.getElementById("startRecording").disabled = true;
+      document.getElementById("stopRecording").disabled = false;
+
+      recordingInterval = setInterval(() => {
+
+        recordingSeconds++;
+
+        const minutes =
+          String(Math.floor(recordingSeconds / 60)).padStart(2, "0");
+
+        const seconds =
+          String(recordingSeconds % 60).padStart(2, "0");
+
+        document.getElementById("recordingTime").textContent =
+          minutes + ":" + seconds;
+
+      }, 1000);
+
+      showStatus("Recording in progress.", "info");
+
+    } catch (error) {
+
+      showStatus(
+        "Microphone access failed: " + error.message,
+        "error"
+      );
+
+    }
+
+  }
+);
+
+
+document.getElementById("stopRecording").addEventListener(
+  "click",
+  function() {
+
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+
+    clearInterval(recordingInterval);
+
+    document.getElementById("startRecording").disabled = false;
+    document.getElementById("stopRecording").disabled = true;
+
+  }
+);
+
+
+document.getElementById("deleteRecording").addEventListener(
+  "click",
+  function() {
+
+    recordingBlob = null;
+    voiceBase64 = "";
+    voiceMime = "";
+    audioChunks = [];
+
+    const playback =
+      document.getElementById("recordingPlayback");
+
+    playback.pause();
+    playback.removeAttribute("src");
+    playback.load();
+    playback.classList.add("hidden");
+
+    this.classList.add("hidden");
+
+    document.getElementById("recordingTime").textContent = "00:00";
+
+    showStatus("Recording deleted.", "info");
+
+  }
+);
+
+
+// --------------------------------------------------
+// API COMMUNICATION
+// --------------------------------------------------
+
+async function callAPI(action, payload = {}) {
+
+  const response = await fetch(API_URL, {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      action: action,
+      payload: payload
+    })
+
+  });
+
+  const text = await response.text();
+
+  let result;
+
+  try {
+    result = JSON.parse(text);
+  } catch (error) {
+    throw new Error(
+      "The CRM server returned an invalid response: " +
+      text.substring(0, 300)
+    );
+  }
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.error || "CRM server request failed."
+    );
+  }
+
+  return result.result;
+
+}
+
+
+// --------------------------------------------------
+// AI ANALYSIS
+// --------------------------------------------------
+
+document.getElementById("analyseButton").addEventListener(
+  "click",
+  async function() {
+
+    clearStatus();
+
+    if (!selectedCard || !cardBase64) {
+      showStatus("Please upload a business card first.", "error");
+      return;
+    }
+
+    const button = this;
+
+    setBusy(button, true, "ANALYSING...");
+
+    try {
+
+      showStatus(
+        "Sending business card and recording for AI analysis. Please wait.",
+        "info"
+      );
+
+      const payload = {
+
+        card: cardBase64,
+        cardMime: selectedCard.type,
+
+        notes: document.getElementById("notes").value
+
+      };
+
+      if (recordingBlob) {
+
+        voiceBase64 = await fileToBase64(recordingBlob);
+
+        payload.voice = voiceBase64;
+        payload.voiceMime = voiceMime;
+
+      }
+
+      const result = await callAPI("analyse", payload);
+
+      currentAnalysis = result;
+
+      populateFields(result);
+
+      document.getElementById("resultsSection")
+        .classList.remove("hidden");
+
+      showStatus(
+        "AI analysis completed. Review the extracted information below.",
+        "ok"
+      );
+
+      document.getElementById("resultsSection")
+        .scrollIntoView({
+          behavior: "smooth"
+        });
+
+    } catch (error) {
+
+      showStatus(
+        "Analysis failed: " + error.message,
+        "error"
+      );
+
+    } finally {
+
+      setBusy(button, false);
+
+    }
+
+  }
+);
+
+
+// --------------------------------------------------
+// POPULATE CONTACT FIELDS
+// --------------------------------------------------
+
+function populateFields(data) {
+
+  const fields = [
+    "name",
+    "designation",
+    "company",
+    "mobile",
+    "landline",
+    "fax",
+    "email",
+    "website",
+    "country",
+    "language",
+    "address",
+    "voiceTranscript",
+    "summary",
+    "opportunities",
+    "followup"
+  ];
+
+  fields.forEach(field => {
+
+    document.getElementById(field).value =
+      data[field] || "";
+
+  });
+
+}
+
+
+// --------------------------------------------------
+// SAVE CONTACT
+// --------------------------------------------------
+
+document.getElementById("saveButton").addEventListener(
+  "click",
+  async function() {
+
+    clearStatus();
+
+    if (!selectedCard || !cardBase64) {
+      showStatus("Original business card is missing.", "error");
+      return;
+    }
+
+    const name = document.getElementById("name").value.trim();
+
+    if (!name) {
+      showStatus("Contact name is required.", "error");
+      return;
+    }
+
+    const button = this;
+
+    setBusy(button, true, "SAVING CONTACT...");
+
+    try {
+
+      const payload = {
+
+        name: name,
+
+        designation:
+          document.getElementById("designation").value,
+
+        company:
+          document.getElementById("company").value,
+
+        mobile:
+          document.getElementById("mobile").value,
+
+        landline:
+          document.getElementById("landline").value,
+
+        fax:
+          document.getElementById("fax").value,
+
+        email:
+          document.getElementById("email").value,
+
+        website:
+          document.getElementById("website").value,
+
+        address:
+          document.getElementById("address").value,
+
+        country:
+          document.getElementById("country").value,
+
+        language:
+          document.getElementById("language").value,
+
+        voiceTranscript:
+          document.getElementById("voiceTranscript").value,
+
+        summary:
+          document.getElementById("summary").value,
+
+        opportunities:
+          document.getElementById("opportunities").value,
+
+        followup:
+          document.getElementById("followup").value,
+
+        notes:
+          document.getElementById("notes").value,
+
+        cardBase64: cardBase64,
+        cardMime: selectedCard.type,
+        cardName: selectedCard.name
+
+      };
+
+      const result = await callAPI("save", payload);
+
+      showStatus(result, "ok");
+
+      button.textContent = "CONTACT SAVED";
+
+      button.disabled = true;
+
+    } catch (error) {
+
+      showStatus(
+        "Unable to save contact: " + error.message,
+        "error"
+      );
+
+      setBusy(button, false);
+
+    }
+
+  }
+);
+
 </script>
+
 </body>
 </html>
