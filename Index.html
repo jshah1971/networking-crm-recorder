@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM Voice Recorder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    button {
+      width: 100%;
+      padding: 18px;
+      margin: 10px 0;
+      font-size: 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #1769aa;
+      color: white;
+    }
+    button:disabled { background: #999; }
+    #status { margin: 20px; font-size: 16px; }
+  </style>
+</head>
+<body>
+
+<h2>CRM Voice Recorder</h2>
+
+<button id="start">🎙 START RECORDING</button>
+<button id="stop" disabled>⏹ STOP RECORDING</button>
+
+<div id="status">Ready</div>
+<audio id="playback" controls style="width:100%;display:none"></audio>
+
+<button id="send" disabled>SEND RECORDING</button>
+
+<script>
+let recorder;
+let chunks = [];
+let audioBlob;
+
+const status = document.getElementById('status');
+
+document.getElementById('start').onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+
+    let mime = '';
+    for (const type of ['audio/mp4','audio/webm;codecs=opus','audio/webm']) {
+      if (MediaRecorder.isTypeSupported(type)) {
+        mime = type;
+        break;
+      }
+    }
+
+    recorder = mime
+      ? new MediaRecorder(stream,{mimeType:mime})
+      : new MediaRecorder(stream);
+
+    chunks = [];
+
+    recorder.ondataavailable = e => {
+      if (e.data.size) chunks.push(e.data);
+    };
+
+    recorder.onstop = () => {
+      audioBlob = new Blob(chunks,{type:recorder.mimeType});
+      document.getElementById('playback').src =
+        URL.createObjectURL(audioBlob);
+      document.getElementById('playback').style.display = 'block';
+      document.getElementById('send').disabled = false;
+      document.getElementById('start').disabled = false;
+      stream.getTracks().forEach(t => t.stop());
+      status.textContent = 'Recording ready.';
+    };
+
+    recorder.start();
+    document.getElementById('start').disabled = true;
+    document.getElementById('stop').disabled = false;
+    status.textContent = '🔴 Recording...';
+
+  } catch (error) {
+    status.textContent = 'Microphone error: ' + error.message;
+  }
+};
+
+document.getElementById('stop').onclick = () => {
+  if (recorder && recorder.state === 'recording') {
+    recorder.stop();
+    document.getElementById('stop').disabled = true;
+  }
+};
+
+document.getElementById('send').onclick = () => {
+  status.textContent = 'Recording captured. CRM connection pending.';
+};
+</script>
+
+</body>
+</html>
