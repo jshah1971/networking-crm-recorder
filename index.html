@@ -17,10 +17,7 @@ body {
   color: #172334;
 }
 
-.container {
-  max-width: 760px;
-  margin: auto;
-}
+.container { max-width: 760px; margin: auto; }
 
 header {
   background: #14243a;
@@ -30,16 +27,8 @@ header {
   margin-bottom: 18px;
 }
 
-header h1 {
-  margin: 0 0 7px;
-  font-size: 25px;
-}
-
-header p {
-  margin: 0;
-  color: #cbd5e1;
-  font-size: 14px;
-}
+header h1 { margin: 0 0 7px; font-size: 25px; }
+header p { margin: 0; color: #cbd5e1; font-size: 14px; }
 
 .card {
   background: white;
@@ -49,10 +38,7 @@ header p {
   box-shadow: 0 2px 9px rgba(0,0,0,.05);
 }
 
-h2 {
-  font-size: 18px;
-  margin: 0 0 15px;
-}
+h2 { font-size: 18px; margin: 0 0 15px; }
 
 label {
   display: block;
@@ -70,10 +56,7 @@ input, textarea, select {
   background: white;
 }
 
-textarea {
-  min-height: 85px;
-  resize: vertical;
-}
+textarea { min-height: 85px; resize: vertical; }
 
 button {
   border: 0;
@@ -86,30 +69,12 @@ button {
   margin-top: 12px;
 }
 
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
+button:disabled { opacity: .5; cursor: not-allowed; }
 
-.primary {
-  background: #1769d2;
-  color: white;
-}
-
-.secondary {
-  background: #e8eef6;
-  color: #172334;
-}
-
-.success {
-  background: #13804b;
-  color: white;
-}
-
-.danger {
-  background: #b83232;
-  color: white;
-}
+.primary { background: #1769d2; color: white; }
+.secondary { background: #e8eef6; color: #172334; }
+.success { background: #13804b; color: white; }
+.danger { background: #b83232; color: white; }
 
 .button-row {
   display: grid;
@@ -127,23 +92,9 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.status.info {
-  display: block;
-  background: #e8f1ff;
-  color: #174b89;
-}
-
-.status.error {
-  display: block;
-  background: #fdeaea;
-  color: #a32626;
-}
-
-.status.ok {
-  display: block;
-  background: #e5f7ed;
-  color: #12643b;
-}
+.status.info { display: block; background: #e8f1ff; color: #174b89; }
+.status.error { display: block; background: #fdeaea; color: #a32626; }
+.status.ok { display: block; background: #e5f7ed; color: #12643b; }
 
 #recordingTime {
   font-size: 20px;
@@ -152,10 +103,7 @@ button:disabled {
   margin-top: 12px;
 }
 
-#recordingPlayback {
-  width: 100%;
-  margin-top: 12px;
-}
+#recordingPlayback { width: 100%; margin-top: 12px; }
 
 #cardPreview {
   max-width: 100%;
@@ -171,9 +119,7 @@ button:disabled {
   gap: 0 12px;
 }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 
 .small {
   font-size: 12px;
@@ -205,17 +151,11 @@ button:disabled {
   <h2>1. Business Card</h2>
 
   <label for="cardFile">Upload business card</label>
-  <input
-    type="file"
-    id="cardFile"
-    accept="image/*,.pdf,application/pdf"
-  >
+  <input type="file" id="cardFile" accept="image/*,.pdf,application/pdf">
 
   <img id="cardPreview" alt="Business card preview">
-
   <p id="cardFileName" class="small">No card selected.</p>
 </section>
-
 
 <section class="card">
   <h2>2. Record Conversation</h2>
@@ -226,13 +166,8 @@ button:disabled {
   </p>
 
   <div class="button-row">
-    <button id="startRecording" class="primary">
-      START RECORDING
-    </button>
-
-    <button id="stopRecording" class="danger" disabled>
-      STOP RECORDING
-    </button>
+    <button id="startRecording" class="primary">START RECORDING</button>
+    <button id="stopRecording" class="danger" disabled>STOP RECORDING</button>
   </div>
 
   <div id="recordingTime">00:00</div>
@@ -244,21 +179,17 @@ button:disabled {
   </button>
 </section>
 
-
 <section class="card">
   <h2>3. Additional Notes</h2>
 
   <label for="notes">Your notes about the conversation</label>
-  <textarea
-    id="notes"
-    placeholder="Example: Met at trade show. Interested in discussing distribution partnership."
-  ></textarea>
+  <textarea id="notes"
+    placeholder="Example: Met at trade show. Interested in discussing distribution partnership."></textarea>
 
   <button id="analyseButton" class="primary">
     ANALYSE BUSINESS CARD WITH AI
   </button>
 </section>
-
 
 <section id="resultsSection" class="card hidden">
 
@@ -270,55 +201,16 @@ button:disabled {
 
   <div class="field-grid">
 
-    <div>
-      <label>Name</label>
-      <input id="name">
-    </div>
-
-    <div>
-      <label>Designation</label>
-      <input id="designation">
-    </div>
-
-    <div>
-      <label>Company</label>
-      <input id="company">
-    </div>
-
-    <div>
-      <label>Mobile</label>
-      <input id="mobile" type="tel">
-    </div>
-
-    <div>
-      <label>Landline</label>
-      <input id="landline" type="tel">
-    </div>
-
-    <div>
-      <label>Fax</label>
-      <input id="fax">
-    </div>
-
-    <div>
-      <label>Email</label>
-      <input id="email" type="email">
-    </div>
-
-    <div>
-      <label>Website</label>
-      <input id="website">
-    </div>
-
-    <div>
-      <label>Country</label>
-      <input id="country">
-    </div>
-
-    <div>
-      <label>Language</label>
-      <input id="language">
-    </div>
+    <div><label>Name</label><input id="name"></div>
+    <div><label>Designation</label><input id="designation"></div>
+    <div><label>Company</label><input id="company"></div>
+    <div><label>Mobile</label><input id="mobile" type="tel"></div>
+    <div><label>Landline</label><input id="landline" type="tel"></div>
+    <div><label>Fax</label><input id="fax"></div>
+    <div><label>Email</label><input id="email" type="email"></div>
+    <div><label>Website</label><input id="website"></div>
+    <div><label>Country</label><input id="country"></div>
+    <div><label>Language</label><input id="language"></div>
 
   </div>
 
@@ -343,7 +235,6 @@ button:disabled {
 
 </section>
 
-
 <section class="card">
   <h2>5. How It Works</h2>
 
@@ -357,12 +248,9 @@ button:disabled {
 
 </div>
 
-
 <script>
 
-const API_URL =
-  "https://networking-crm-api.jshah1971.workers.dev/";
-
+const API_URL = "https://networking-crm-api.jshah1971.workers.dev/";
 
 let selectedCard = null;
 let cardBase64 = "";
@@ -375,9 +263,7 @@ let recordingInterval = null;
 let recordingSeconds = 0;
 let currentAnalysis = null;
 
-
 const statusBox = document.getElementById("status");
-
 
 function showStatus(message, type = "info") {
   statusBox.textContent = message;
@@ -388,12 +274,10 @@ function showStatus(message, type = "info") {
   });
 }
 
-
 function clearStatus() {
   statusBox.textContent = "";
   statusBox.className = "status";
 }
-
 
 function setBusy(button, busy, busyText) {
   if (busy) {
@@ -407,16 +291,12 @@ function setBusy(button, busy, busyText) {
   }
 }
 
-
 function fileToBase64(file) {
-
   return new Promise((resolve, reject) => {
-
     const reader = new FileReader();
 
     reader.onload = () => {
-      const result = reader.result;
-      resolve(result.split(",")[1]);
+      resolve(reader.result.split(",")[1]);
     };
 
     reader.onerror = () => {
@@ -424,15 +304,11 @@ function fileToBase64(file) {
     };
 
     reader.readAsDataURL(file);
-
   });
-
 }
 
 
-// --------------------------------------------------
 // BUSINESS CARD UPLOAD
-// --------------------------------------------------
 
 document.getElementById("cardFile").addEventListener(
   "change",
@@ -476,14 +352,11 @@ document.getElementById("cardFile").addEventListener(
     }
 
     try {
-
       cardBase64 = await fileToBase64(selectedCard);
 
       filename.textContent =
-        selectedCard.name +
-        " (" +
-        (selectedCard.size / 1024).toFixed(0) +
-        " KB)";
+        selectedCard.name + " (" +
+        (selectedCard.size / 1024).toFixed(0) + " KB)";
 
       if (selectedCard.type.startsWith("image/")) {
         preview.src = URL.createObjectURL(selectedCard);
@@ -493,19 +366,15 @@ document.getElementById("cardFile").addEventListener(
       showStatus("Business card ready.", "ok");
 
     } catch (error) {
-
       selectedCard = null;
       showStatus(error.message, "error");
-
     }
 
   }
 );
 
 
-// --------------------------------------------------
 // AUDIO RECORDING
-// --------------------------------------------------
 
 document.getElementById("startRecording").addEventListener(
   "click",
@@ -515,21 +384,18 @@ document.getElementById("startRecording").addEventListener(
 
     if (!navigator.mediaDevices ||
         !navigator.mediaDevices.getUserMedia) {
-
       showStatus(
         "Microphone recording is not supported by this browser.",
         "error"
       );
-
       return;
     }
 
     try {
 
-      const stream =
-        await navigator.mediaDevices.getUserMedia({
-          audio: true
-        });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
 
       let options = {};
 
@@ -540,7 +406,6 @@ document.getElementById("startRecording").addEventListener(
       }
 
       mediaRecorder = new MediaRecorder(stream, options);
-
       audioChunks = [];
 
       mediaRecorder.ondataavailable = function(event) {
@@ -551,14 +416,22 @@ document.getElementById("startRecording").addEventListener(
 
       mediaRecorder.onstop = function() {
 
-        recordingBlob = new Blob(
-          audioChunks,
-          {
-            type: mediaRecorder.mimeType || "audio/mp4"
-          }
-        );
+        recordingBlob = new Blob(audioChunks, {
+          type: mediaRecorder.mimeType || "audio/mp4"
+        });
 
-        voiceMime = recordingBlob.type;
+        // FIX: Remove codec parameters from MIME type.
+        // Example: audio/mp4;codecs=mp4a.40.2 becomes audio/mp4.
+        voiceMime = (
+          recordingBlob.type ||
+          mediaRecorder.mimeType ||
+          ""
+        ).split(";")[0].trim().toLowerCase();
+
+        // Fallback if the browser does not report a MIME type.
+        if (!voiceMime) {
+          voiceMime = "audio/mp4";
+        }
 
         const playback =
           document.getElementById("recordingPlayback");
@@ -571,7 +444,10 @@ document.getElementById("startRecording").addEventListener(
 
         stream.getTracks().forEach(track => track.stop());
 
-        showStatus("Recording captured successfully.", "ok");
+        showStatus(
+          "Recording captured successfully. Format: " + voiceMime,
+          "ok"
+        );
 
       };
 
@@ -656,25 +532,19 @@ document.getElementById("deleteRecording").addEventListener(
 );
 
 
-// --------------------------------------------------
 // API COMMUNICATION
-// --------------------------------------------------
 
 async function callAPI(action, payload = {}) {
 
   const response = await fetch(API_URL, {
-
     method: "POST",
-
     headers: {
       "Content-Type": "application/json"
     },
-
     body: JSON.stringify({
       action: action,
       payload: payload
     })
-
   });
 
   const text = await response.text();
@@ -697,13 +567,10 @@ async function callAPI(action, payload = {}) {
   }
 
   return result.result;
-
 }
 
 
-// --------------------------------------------------
 // AI ANALYSIS
-// --------------------------------------------------
 
 document.getElementById("analyseButton").addEventListener(
   "click",
@@ -717,7 +584,6 @@ document.getElementById("analyseButton").addEventListener(
     }
 
     const button = this;
-
     setBusy(button, true, "ANALYSING...");
 
     try {
@@ -728,12 +594,9 @@ document.getElementById("analyseButton").addEventListener(
       );
 
       const payload = {
-
         card: cardBase64,
         cardMime: selectedCard.type,
-
         notes: document.getElementById("notes").value
-
       };
 
       if (recordingBlob) {
@@ -741,6 +604,8 @@ document.getElementById("analyseButton").addEventListener(
         voiceBase64 = await fileToBase64(recordingBlob);
 
         payload.voice = voiceBase64;
+
+        // Always send the normalized MIME type.
         payload.voiceMime = voiceMime;
 
       }
@@ -748,7 +613,6 @@ document.getElementById("analyseButton").addEventListener(
       const result = await callAPI("analyse", payload);
 
       currentAnalysis = result;
-
       populateFields(result);
 
       document.getElementById("resultsSection")
@@ -772,18 +636,14 @@ document.getElementById("analyseButton").addEventListener(
       );
 
     } finally {
-
       setBusy(button, false);
-
     }
 
   }
 );
 
 
-// --------------------------------------------------
 // POPULATE CONTACT FIELDS
-// --------------------------------------------------
 
 function populateFields(data) {
 
@@ -806,18 +666,13 @@ function populateFields(data) {
   ];
 
   fields.forEach(field => {
-
-    document.getElementById(field).value =
-      data[field] || "";
-
+    document.getElementById(field).value = data[field] || "";
   });
 
 }
 
 
-// --------------------------------------------------
 // SAVE CONTACT
-// --------------------------------------------------
 
 document.getElementById("saveButton").addEventListener(
   "click",
@@ -838,7 +693,6 @@ document.getElementById("saveButton").addEventListener(
     }
 
     const button = this;
-
     setBusy(button, true, "SAVING CONTACT...");
 
     try {
@@ -847,50 +701,28 @@ document.getElementById("saveButton").addEventListener(
 
         name: name,
 
-        designation:
-          document.getElementById("designation").value,
-
-        company:
-          document.getElementById("company").value,
-
-        mobile:
-          document.getElementById("mobile").value,
-
-        landline:
-          document.getElementById("landline").value,
-
-        fax:
-          document.getElementById("fax").value,
-
-        email:
-          document.getElementById("email").value,
-
-        website:
-          document.getElementById("website").value,
-
-        address:
-          document.getElementById("address").value,
-
-        country:
-          document.getElementById("country").value,
-
-        language:
-          document.getElementById("language").value,
+        designation: document.getElementById("designation").value,
+        company: document.getElementById("company").value,
+        mobile: document.getElementById("mobile").value,
+        landline: document.getElementById("landline").value,
+        fax: document.getElementById("fax").value,
+        email: document.getElementById("email").value,
+        website: document.getElementById("website").value,
+        address: document.getElementById("address").value,
+        country: document.getElementById("country").value,
+        language: document.getElementById("language").value,
 
         voiceTranscript:
           document.getElementById("voiceTranscript").value,
 
-        summary:
-          document.getElementById("summary").value,
+        summary: document.getElementById("summary").value,
 
         opportunities:
           document.getElementById("opportunities").value,
 
-        followup:
-          document.getElementById("followup").value,
+        followup: document.getElementById("followup").value,
 
-        notes:
-          document.getElementById("notes").value,
+        notes: document.getElementById("notes").value,
 
         cardBase64: cardBase64,
         cardMime: selectedCard.type,
@@ -903,7 +735,6 @@ document.getElementById("saveButton").addEventListener(
       showStatus(result, "ok");
 
       button.textContent = "CONTACT SAVED";
-
       button.disabled = true;
 
     } catch (error) {
