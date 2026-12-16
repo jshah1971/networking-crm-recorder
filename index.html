@@ -1,57 +1,37 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CRM Voice Recorder</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 500px;
-      margin: 40px auto;
-      padding: 20px;
-      text-align: center;
-    }
-    button {
-      width: 100%;
-      padding: 18px;
-      margin: 10px 0;
-      font-size: 18px;
-      border: 0;
-      border-radius: 8px;
-      background: #1769aa;
-      color: white;
-    }
-    button:disabled { background: #999; }
-    #status { margin: 20px; font-size: 16px; }
-  </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Voice Recorder</title>
+<style>
+body{font-family:Arial;max-width:500px;margin:40px auto;padding:20px;text-align:center}
+button{width:100%;padding:18px;margin:10px 0;font-size:18px;border:0;border-radius:8px;background:#1769aa;color:white}
+button:disabled{background:#999}
+#status{margin:20px;font-size:16px}
+</style>
 </head>
 <body>
-
 <h2>CRM Voice Recorder</h2>
-
 <button id="start">🎙 START RECORDING</button>
 <button id="stop" disabled>⏹ STOP RECORDING</button>
-
 <div id="status">Ready</div>
 <audio id="playback" controls style="width:100%;display:none"></audio>
-
-<button id="send" disabled>SEND RECORDING</button>
+<button id="send" disabled>SEND TO CRM</button>
 
 <script>
-let recorder;
-let chunks = [];
-let audioBlob;
+let recorder, chunks=[], audioBlob, stream;
 
-const status = document.getElementById('status');
+const $ = id => document.getElementById(id);
+const status = $('status');
 
-document.getElementById('start').onclick = async () => {
+$('start').onclick = async () => {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
 
     let mime = '';
-    for (const type of ['audio/mp4','audio/webm;codecs=opus','audio/webm']) {
-      if (MediaRecorder.isTypeSupported(type)) {
-        mime = type;
+    for (const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm']) {
+      if (MediaRecorder.isTypeSupported(t)) {
+        mime = t;
         break;
       }
     }
@@ -60,44 +40,77 @@ document.getElementById('start').onclick = async () => {
       ? new MediaRecorder(stream,{mimeType:mime})
       : new MediaRecorder(stream);
 
-    chunks = [];
-
+    chunks=[];
     recorder.ondataavailable = e => {
-      if (e.data.size) chunks.push(e.data);
+      if(e.data.size) chunks.push(e.data);
     };
 
     recorder.onstop = () => {
       audioBlob = new Blob(chunks,{type:recorder.mimeType});
-      document.getElementById('playback').src =
-        URL.createObjectURL(audioBlob);
-      document.getElementById('playback').style.display = 'block';
-      document.getElementById('send').disabled = false;
-      document.getElementById('start').disabled = false;
-      stream.getTracks().forEach(t => t.stop());
-      status.textContent = 'Recording ready.';
+      $('playback').src=URL.createObjectURL(audioBlob);
+      $('playback').style.display='block';
+      $('send').disabled=false;
+      $('start').disabled=false;
+      stream.getTracks().forEach(t=>t.stop());
+      status.textContent='Recording ready.';
     };
 
     recorder.start();
-    document.getElementById('start').disabled = true;
-    document.getElementById('stop').disabled = false;
-    status.textContent = '🔴 Recording...';
+    $('start').disabled=true;
+    $('stop').disabled=false;
+    status.textContent='🔴 Recording...';
 
-  } catch (error) {
-    status.textContent = 'Microphone error: ' + error.message;
+  } catch(e) {
+    status.textContent='Microphone error: '+e.message;
   }
 };
 
-document.getElementById('stop').onclick = () => {
-  if (recorder && recorder.state === 'recording') {
+$('stop').onclick = () => {
+  if(recorder && recorder.state==='recording') {
     recorder.stop();
-    document.getElementById('stop').disabled = true;
+    $('stop').disabled=true;
   }
 };
 
-document.getElementById('send').onclick = () => {
-  status.textContent = 'Recording captured. CRM connection pending.';
+$('send').onclick = () => {
+  if(!audioBlob) return;
+
+  if(!window.opener || window.opener.closed) {
+    status.textContent='CRM window not found. Open recorder from the CRM.';
+    return;
+  }
+
+  $('send').disabled=true;
+  status.textContent='Sending recording to CRM...';
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+    const base64=reader.result.split(',')[1];
+
+    if(base64.length>11000000) {
+      status.textContent='Recording too large. Record a shorter conversation.';
+      $('send').disabled=false;
+      return;
+    }
+
+    window.opener.postMessage({
+      type:'CRM_AUDIO_RECORDING',
+      audio:base64,
+      mime:audioBlob.type || 'audio/mp4'
+    },'*');
+
+    status.textContent='Recording sent to CRM. You can close this window.';
+    setTimeout(()=>window.close(),1000);
+  };
+
+  reader.onerror=()=>{
+    status.textContent='Could not prepare recording.';
+    $('send').disabled=false;
+  };
+
+  reader.readAsDataURL(audioBlob);
 };
 </script>
-
 </body>
 </html>
