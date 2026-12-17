@@ -1,757 +1,582 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14243a">
-<title>AI Networking CRM</title>
+const CRM = {
+  SHEET_NAME: 'Contacts',
+  DRIVE_FOLDER: 'Networking_CRM_Uploads',
+  MODEL: 'gemini-3.5-flash-lite',
+  HEADERS: [
+    'Contact ID', 'Captured By', 'Date & Time', 'Name', 'Designation',
+    'Company', 'Mobile', 'Landline', 'Fax', 'Email', 'Website', 'Address',
+    'Country', 'Language', 'Voice Notes', 'AI Summary', 'Opportunities',
+    'Follow-up', 'Original Card', 'Status'
+  ]
+};
 
-<style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 18px;
-  font-family: Arial, sans-serif;
-  background: #f2f5f9;
-  color: #172334;
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({
+    success: true,
+    message: 'AI Networking CRM API is running.'
+  })).setMimeType(ContentService.MimeType.JSON);
 }
 
-.container { max-width: 760px; margin: auto; }
-
-header {
-  background: #14243a;
-  color: white;
-  padding: 22px;
-  border-radius: 14px;
-  margin-bottom: 18px;
-}
-
-header h1 { margin: 0 0 7px; font-size: 25px; }
-header p { margin: 0; color: #cbd5e1; font-size: 14px; }
-
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 13px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 9px rgba(0,0,0,.05);
-}
-
-h2 { font-size: 18px; margin: 0 0 15px; }
-
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: bold;
-  margin: 13px 0 6px;
-}
-
-input, textarea, select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ccd5df;
-  border-radius: 8px;
-  font-size: 15px;
-  background: white;
-}
-
-textarea { min-height: 85px; resize: vertical; }
-
-button {
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 16px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 12px;
-}
-
-button:disabled { opacity: .5; cursor: not-allowed; }
-
-.primary { background: #1769d2; color: white; }
-.secondary { background: #e8eef6; color: #172334; }
-.success { background: #13804b; color: white; }
-.danger { background: #b83232; color: white; }
-
-.button-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.status {
-  display: none;
-  padding: 13px;
-  border-radius: 8px;
-  margin: 14px 0;
-  font-size: 14px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.status.info { display: block; background: #e8f1ff; color: #174b89; }
-.status.error { display: block; background: #fdeaea; color: #a32626; }
-.status.ok { display: block; background: #e5f7ed; color: #12643b; }
-
-#recordingTime {
-  font-size: 20px;
-  font-weight: bold;
-  text-align: center;
-  margin-top: 12px;
-}
-
-#recordingPlayback { width: 100%; margin-top: 12px; }
-
-#cardPreview {
-  max-width: 100%;
-  max-height: 250px;
-  display: none;
-  margin: 12px auto;
-  border-radius: 8px;
-}
-
-.field-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 12px;
-}
-
-.hidden { display: none !important; }
-
-.small {
-  font-size: 12px;
-  color: #64748b;
-  line-height: 1.5;
-}
-
-@media(max-width: 540px) {
-  body { padding: 10px; }
-  .card { padding: 15px; }
-  .field-grid { grid-template-columns: 1fr; }
-  header h1 { font-size: 22px; }
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-<header>
-  <h1>AI Networking CRM</h1>
-  <p>Capture business cards, record conversations and build your network.</p>
-</header>
-
-<div id="status" class="status"></div>
-
-<section class="card">
-  <h2>1. Business Card</h2>
-
-  <label for="cardFile">Upload business card</label>
-  <input type="file" id="cardFile" accept="image/*,.pdf,application/pdf">
-
-  <img id="cardPreview" alt="Business card preview">
-  <p id="cardFileName" class="small">No card selected.</p>
-</section>
-
-<section class="card">
-  <h2>2. Record Conversation</h2>
-
-  <p class="small">
-    Record your conversation with the contact. The AI will transcribe
-    and summarise it along with the business card.
-  </p>
-
-  <div class="button-row">
-    <button id="startRecording" class="primary">START RECORDING</button>
-    <button id="stopRecording" class="danger" disabled>STOP RECORDING</button>
-  </div>
-
-  <div id="recordingTime">00:00</div>
-
-  <audio id="recordingPlayback" controls class="hidden"></audio>
-
-  <button id="deleteRecording" class="secondary hidden">
-    Delete Recording
-  </button>
-</section>
-
-<section class="card">
-  <h2>3. Additional Notes</h2>
-
-  <label for="notes">Your notes about the conversation</label>
-  <textarea id="notes"
-    placeholder="Example: Met at trade show. Interested in discussing distribution partnership."></textarea>
-
-  <button id="analyseButton" class="primary">
-    ANALYSE BUSINESS CARD WITH AI
-  </button>
-</section>
-
-<section id="resultsSection" class="card hidden">
-
-  <h2>4. AI Extracted Contact Details</h2>
-
-  <p class="small">
-    Review and correct the extracted information before saving.
-  </p>
-
-  <div class="field-grid">
-
-    <div><label>Name</label><input id="name"></div>
-    <div><label>Designation</label><input id="designation"></div>
-    <div><label>Company</label><input id="company"></div>
-    <div><label>Mobile</label><input id="mobile" type="tel"></div>
-    <div><label>Landline</label><input id="landline" type="tel"></div>
-    <div><label>Fax</label><input id="fax"></div>
-    <div><label>Email</label><input id="email" type="email"></div>
-    <div><label>Website</label><input id="website"></div>
-    <div><label>Country</label><input id="country"></div>
-    <div><label>Language</label><input id="language"></div>
-
-  </div>
-
-  <label>Address</label>
-  <textarea id="address"></textarea>
-
-  <label>Voice Transcript</label>
-  <textarea id="voiceTranscript"></textarea>
-
-  <label>AI Conversation Summary</label>
-  <textarea id="summary"></textarea>
-
-  <label>Potential Business Opportunities</label>
-  <textarea id="opportunities"></textarea>
-
-  <label>Follow-up</label>
-  <textarea id="followup"></textarea>
-
-  <button id="saveButton" class="success">
-    SAVE CONTACT TO CRM
-  </button>
-
-</section>
-
-<section class="card">
-  <h2>5. How It Works</h2>
-
-  <p class="small">
-    Business card and recording are sent securely through the CRM
-    backend for AI analysis. Once saved, contact information is stored
-    in your central Google Sheets database and the original card is
-    stored in Google Drive.
-  </p>
-</section>
-
-</div>
-
-<script>
-
-const API_URL = "https://networking-crm-api.jshah1971.workers.dev/";
-
-let selectedCard = null;
-let cardBase64 = "";
-let voiceBase64 = "";
-let voiceMime = "";
-let mediaRecorder = null;
-let audioChunks = [];
-let recordingBlob = null;
-let recordingInterval = null;
-let recordingSeconds = 0;
-let currentAnalysis = null;
-
-const statusBox = document.getElementById("status");
-
-function showStatus(message, type = "info") {
-  statusBox.textContent = message;
-  statusBox.className = "status " + type;
-  statusBox.scrollIntoView({
-    behavior: "smooth",
-    block: "nearest"
-  });
-}
-
-function clearStatus() {
-  statusBox.textContent = "";
-  statusBox.className = "status";
-}
-
-function setBusy(button, busy, busyText) {
-  if (busy) {
-    button.dataset.originalText = button.textContent;
-    button.textContent = busyText;
-    button.disabled = true;
-  } else {
-    button.textContent =
-      button.dataset.originalText || button.textContent;
-    button.disabled = false;
-  }
-}
-
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      resolve(reader.result.split(",")[1]);
-    };
-
-    reader.onerror = () => {
-      reject(new Error("Unable to read selected file."));
-    };
-
-    reader.readAsDataURL(file);
-  });
-}
-
-
-// BUSINESS CARD UPLOAD
-
-document.getElementById("cardFile").addEventListener(
-  "change",
-  async function(event) {
-
-    clearStatus();
-
-    selectedCard = event.target.files[0] || null;
-    cardBase64 = "";
-
-    const preview = document.getElementById("cardPreview");
-    const filename = document.getElementById("cardFileName");
-
-    preview.style.display = "none";
-    preview.src = "";
-
-    if (!selectedCard) {
-      filename.textContent = "No card selected.";
-      return;
-    }
-
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "application/pdf"
-    ];
-
-    if (!allowedTypes.includes(selectedCard.type)) {
-      selectedCard = null;
-      event.target.value = "";
-      showStatus("Unsupported file. Use JPG, PNG, WEBP or PDF.", "error");
-      return;
-    }
-
-    if (selectedCard.size > 8 * 1024 * 1024) {
-      selectedCard = null;
-      event.target.value = "";
-      showStatus("Business card must be smaller than 8 MB.", "error");
-      return;
-    }
-
-    try {
-      cardBase64 = await fileToBase64(selectedCard);
-
-      filename.textContent =
-        selectedCard.name + " (" +
-        (selectedCard.size / 1024).toFixed(0) + " KB)";
-
-      if (selectedCard.type.startsWith("image/")) {
-        preview.src = URL.createObjectURL(selectedCard);
-        preview.style.display = "block";
-      }
-
-      showStatus("Business card ready.", "ok");
-
-    } catch (error) {
-      selectedCard = null;
-      showStatus(error.message, "error");
-    }
-
-  }
-);
-
-
-// AUDIO RECORDING
-
-document.getElementById("startRecording").addEventListener(
-  "click",
-  async function() {
-
-    clearStatus();
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-      showStatus(
-        "Microphone recording is not supported by this browser.",
-        "error"
-      );
-      return;
-    }
-
-    try {
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true
-      });
-
-      let options = {};
-
-      if (MediaRecorder.isTypeSupported("audio/mp4")) {
-        options.mimeType = "audio/mp4";
-      } else if (MediaRecorder.isTypeSupported("audio/webm")) {
-        options.mimeType = "audio/webm";
-      }
-
-      mediaRecorder = new MediaRecorder(stream, options);
-      audioChunks = [];
-
-      mediaRecorder.ondataavailable = function(event) {
-        if (event.data && event.data.size > 0) {
-          audioChunks.push(event.data);
-        }
-      };
-
-      mediaRecorder.onstop = function() {
-
-        recordingBlob = new Blob(audioChunks, {
-          type: mediaRecorder.mimeType || "audio/mp4"
-        });
-
-        // FIX: Remove codec parameters from MIME type.
-        // Example: audio/mp4;codecs=mp4a.40.2 becomes audio/mp4.
-        voiceMime = (
-          recordingBlob.type ||
-          mediaRecorder.mimeType ||
-          ""
-        ).split(";")[0].trim().toLowerCase();
-
-        // Fallback if the browser does not report a MIME type.
-        if (!voiceMime) {
-          voiceMime = "audio/mp4";
-        }
-
-        const playback =
-          document.getElementById("recordingPlayback");
-
-        playback.src = URL.createObjectURL(recordingBlob);
-        playback.classList.remove("hidden");
-
-        document.getElementById("deleteRecording")
-          .classList.remove("hidden");
-
-        stream.getTracks().forEach(track => track.stop());
-
-        showStatus(
-          "Recording captured successfully. Format: " + voiceMime,
-          "ok"
-        );
-
-      };
-
-      mediaRecorder.start();
-
-      recordingSeconds = 0;
-
-      document.getElementById("startRecording").disabled = true;
-      document.getElementById("stopRecording").disabled = false;
-
-      recordingInterval = setInterval(() => {
-
-        recordingSeconds++;
-
-        const minutes =
-          String(Math.floor(recordingSeconds / 60)).padStart(2, "0");
-
-        const seconds =
-          String(recordingSeconds % 60).padStart(2, "0");
-
-        document.getElementById("recordingTime").textContent =
-          minutes + ":" + seconds;
-
-      }, 1000);
-
-      showStatus("Recording in progress.", "info");
-
-    } catch (error) {
-
-      showStatus(
-        "Microphone access failed: " + error.message,
-        "error"
-      );
-
-    }
-
-  }
-);
-
-
-document.getElementById("stopRecording").addEventListener(
-  "click",
-  function() {
-
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-      mediaRecorder.stop();
-    }
-
-    clearInterval(recordingInterval);
-
-    document.getElementById("startRecording").disabled = false;
-    document.getElementById("stopRecording").disabled = true;
-
-  }
-);
-
-
-document.getElementById("deleteRecording").addEventListener(
-  "click",
-  function() {
-
-    recordingBlob = null;
-    voiceBase64 = "";
-    voiceMime = "";
-    audioChunks = [];
-
-    const playback =
-      document.getElementById("recordingPlayback");
-
-    playback.pause();
-    playback.removeAttribute("src");
-    playback.load();
-    playback.classList.add("hidden");
-
-    this.classList.add("hidden");
-
-    document.getElementById("recordingTime").textContent = "00:00";
-
-    showStatus("Recording deleted.", "info");
-
-  }
-);
-
-
-// API COMMUNICATION
-
-async function callAPI(action, payload = {}) {
-
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      action: action,
-      payload: payload
-    })
-  });
-
-  const text = await response.text();
-
-  let result;
-
+function doPost(e) {
   try {
-    result = JSON.parse(text);
+    if (!e || !e.postData || !e.postData.contents) {
+      throw new Error('Request body is empty.');
+    }
+
+    const request = JSON.parse(e.postData.contents);
+    const payload = request.payload || {};
+    let result;
+
+    if (request.action === 'analyse') {
+      result = analyseContact(payload);
+    } else if (request.action === 'save') {
+      result = saveCRMContact(payload);
+    } else if (request.action === 'test') {
+      result = 'APPS SCRIPT POST SUCCESS';
+    } else {
+      throw new Error('Unknown API action: ' + request.action);
+    }
+
+    return jsonResponse({
+      success: true,
+      result: result
+    });
+
   } catch (error) {
-    throw new Error(
-      "The CRM server returned an invalid response: " +
-      text.substring(0, 300)
-    );
+    return jsonResponse({
+      success: false,
+      error: error.message || String(error)
+    });
   }
-
-  if (!response.ok || !result.success) {
-    throw new Error(
-      result.error || "CRM server request failed."
-    );
-  }
-
-  return result.result;
 }
 
+function jsonResponse(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-// AI ANALYSIS
+// --------------------------------------------------
+// INITIAL SETUP
+// --------------------------------------------------
 
-document.getElementById("analyseButton").addEventListener(
-  "click",
-  async function() {
+function setupCRM() {
+  const properties = PropertiesService.getScriptProperties();
 
-    clearStatus();
+  const spreadsheetId =
+    properties.getProperty('SPREADSHEET_ID');
 
-    if (!selectedCard || !cardBase64) {
-      showStatus("Please upload a business card first.", "error");
-      return;
-    }
+  const apiKey =
+    properties.getProperty('GEMINI_API_KEY');
 
-    const button = this;
-    setBusy(button, true, "ANALYSING...");
-
-    try {
-
-      showStatus(
-        "Sending business card and recording for AI analysis. Please wait.",
-        "info"
-      );
-
-      const payload = {
-        card: cardBase64,
-        cardMime: selectedCard.type,
-        notes: document.getElementById("notes").value
-      };
-
-      if (recordingBlob) {
-
-        voiceBase64 = await fileToBase64(recordingBlob);
-
-        payload.voice = voiceBase64;
-
-        // Always send the normalized MIME type.
-        payload.voiceMime = voiceMime;
-
-      }
-
-      const result = await callAPI("analyse", payload);
-
-      currentAnalysis = result;
-      populateFields(result);
-
-      document.getElementById("resultsSection")
-        .classList.remove("hidden");
-
-      showStatus(
-        "AI analysis completed. Review the extracted information below.",
-        "ok"
-      );
-
-      document.getElementById("resultsSection")
-        .scrollIntoView({
-          behavior: "smooth"
-        });
-
-    } catch (error) {
-
-      showStatus(
-        "Analysis failed: " + error.message,
-        "error"
-      );
-
-    } finally {
-      setBusy(button, false);
-    }
-
+  if (!spreadsheetId) {
+    throw new Error('SPREADSHEET_ID is missing.');
   }
-);
 
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is missing.');
+  }
 
-// POPULATE CONTACT FIELDS
+  const ss = SpreadsheetApp.openById(spreadsheetId);
 
-function populateFields(data) {
+  let sheet = ss.getSheetByName(CRM.SHEET_NAME);
 
-  const fields = [
-    "name",
-    "designation",
-    "company",
-    "mobile",
-    "landline",
-    "fax",
-    "email",
-    "website",
-    "country",
-    "language",
-    "address",
-    "voiceTranscript",
-    "summary",
-    "opportunities",
-    "followup"
+  if (!sheet) {
+    sheet = ss.insertSheet(CRM.SHEET_NAME);
+  }
+
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(
+      1,
+      1,
+      1,
+      CRM.HEADERS.length
+    ).setValues([CRM.HEADERS]);
+
+  } else {
+    const existingHeaders = sheet.getRange(
+      1,
+      1,
+      1,
+      CRM.HEADERS.length
+    ).getDisplayValues()[0];
+
+    for (let i = 0; i < CRM.HEADERS.length; i++) {
+      if (existingHeaders[i] !== CRM.HEADERS[i]) {
+        throw new Error(
+          'Column heading mismatch at column ' +
+          (i + 1) +
+          '. Expected: ' +
+          CRM.HEADERS[i]
+        );
+      }
+    }
+  }
+
+  getCRMFolder();
+
+  return 'CRM setup and validation successful.';
+}
+
+// --------------------------------------------------
+// GEMINI CONNECTION TEST
+// --------------------------------------------------
+
+function testGeminiConnection() {
+  const apiKey =
+    PropertiesService.getScriptProperties()
+      .getProperty('GEMINI_API_KEY');
+
+  if (!apiKey) {
+    throw new Error('Gemini API key missing.');
+  }
+
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    CRM.MODEL +
+    ':generateContent';
+
+  const response = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+
+    headers: {
+      'x-goog-api-key': apiKey
+    },
+
+    payload: JSON.stringify({
+      contents: [{
+        parts: [{
+          text: 'Reply with exactly: GEMINI CONNECTION SUCCESSFUL'
+        }]
+      }]
+    }),
+
+    muteHttpExceptions: true
+  });
+
+  const result = JSON.parse(response.getContentText());
+
+  if (response.getResponseCode() !== 200) {
+    throw new Error(
+      result.error && result.error.message
+        ? result.error.message
+        : response.getContentText()
+    );
+  }
+
+  const message = result.candidates[0].content.parts
+    .map(p => p.text || '')
+    .join('');
+
+  Logger.log(message);
+
+  return message;
+}
+
+// --------------------------------------------------
+// BUSINESS CARD VALIDATION
+// --------------------------------------------------
+
+function validateCardImage(base64, mime, label) {
+  if (!base64 || !mime) {
+    throw new Error(label + ' business card image is missing.');
+  }
+
+  const allowed = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'application/pdf'
   ];
 
-  fields.forEach(field => {
-    document.getElementById(field).value = data[field] || "";
-  });
+  if (allowed.indexOf(mime) === -1) {
+    throw new Error(
+      'Unsupported ' + label.toLowerCase() + ' format: ' + mime
+    );
+  }
 
+  if (base64.length > 11000000) {
+    throw new Error(label + ' file is too large.');
+  }
 }
 
+// --------------------------------------------------
+// GEMINI BUSINESS CARD AND VOICE ANALYSIS
+// --------------------------------------------------
 
-// SAVE CONTACT
+function analyseContact(payload) {
+  const apiKey =
+    PropertiesService.getScriptProperties()
+      .getProperty('GEMINI_API_KEY');
 
-document.getElementById("saveButton").addEventListener(
-  "click",
-  async function() {
-
-    clearStatus();
-
-    if (!selectedCard || !cardBase64) {
-      showStatus("Original business card is missing.", "error");
-      return;
-    }
-
-    const name = document.getElementById("name").value.trim();
-
-    if (!name) {
-      showStatus("Contact name is required.", "error");
-      return;
-    }
-
-    const button = this;
-    setBusy(button, true, "SAVING CONTACT...");
-
-    try {
-
-      const payload = {
-
-        name: name,
-
-        designation: document.getElementById("designation").value,
-        company: document.getElementById("company").value,
-        mobile: document.getElementById("mobile").value,
-        landline: document.getElementById("landline").value,
-        fax: document.getElementById("fax").value,
-        email: document.getElementById("email").value,
-        website: document.getElementById("website").value,
-        address: document.getElementById("address").value,
-        country: document.getElementById("country").value,
-        language: document.getElementById("language").value,
-
-        voiceTranscript:
-          document.getElementById("voiceTranscript").value,
-
-        summary: document.getElementById("summary").value,
-
-        opportunities:
-          document.getElementById("opportunities").value,
-
-        followup: document.getElementById("followup").value,
-
-        notes: document.getElementById("notes").value,
-
-        cardBase64: cardBase64,
-        cardMime: selectedCard.type,
-        cardName: selectedCard.name
-
-      };
-
-      const result = await callAPI("save", payload);
-
-      showStatus(result, "ok");
-
-      button.textContent = "CONTACT SAVED";
-      button.disabled = true;
-
-    } catch (error) {
-
-      showStatus(
-        "Unable to save contact: " + error.message,
-        "error"
-      );
-
-      setBusy(button, false);
-
-    }
-
+  if (!apiKey) {
+    throw new Error('Gemini API key missing.');
   }
-);
 
-</script>
+  validateCardImage(
+    payload.card,
+    payload.cardMime,
+    'Front'
+  );
 
-</body>
-</html>
+  if (payload.backCard) {
+    validateCardImage(
+      payload.backCard,
+      payload.backCardMime,
+      'Back'
+    );
+  }
+
+  const prompt = `
+You are an expert multilingual business-card recognition
+and networking intelligence system.
+
+Analyse the FRONT and, if supplied, BACK of ONE business card.
+
+They belong to the SAME person/company.
+
+Combine information from both sides.
+Avoid duplicates.
+Do not mix information from any other card.
+
+Also analyse the optional voice recording and notes
+associated with this contact.
+
+Return this exact JSON structure:
+
+{
+  "name":"",
+  "designation":"",
+  "company":"",
+  "mobile":"",
+  "landline":"",
+  "fax":"",
+  "email":"",
+  "website":"",
+  "address":"",
+  "country":"",
+  "language":"",
+  "voiceTranscript":"",
+  "summary":"",
+  "opportunities":"",
+  "followup":""
+}
+
+RULES:
+
+1. Never invent information.
+2. Leave unavailable fields empty.
+3. Preserve original-language names.
+4. Preserve international dialing codes.
+5. Identify all visible contact details.
+6. Distinguish mobile, landline and fax.
+7. Reconstruct complete multi-line addresses.
+8. Detect the language of the card.
+9. Transcribe supplied audio accurately.
+10. Use audio only for this contact.
+11. Summarise the conversation.
+12. Identify potential business opportunities.
+13. Identify explicit follow-up commitments.
+14. Use YYYY-MM-DD for follow-up dates when possible.
+15. Return valid JSON only, with no markdown.
+
+Additional notes for this contact:
+
+${payload.notes || 'None'}
+`;
+
+  const parts = [
+    {
+      text: prompt
+    },
+    {
+      inlineData: {
+        mimeType: payload.cardMime,
+        data: payload.card
+      }
+    }
+  ];
+
+  // Optional BACK of the same business card.
+
+  if (payload.backCard && payload.backCardMime) {
+    parts.push({
+      inlineData: {
+        mimeType: payload.backCardMime,
+        data: payload.backCard
+      }
+    });
+  }
+
+  // Optional voice recording.
+
+  if (payload.voice && payload.voiceMime) {
+
+    const audioMime = String(payload.voiceMime)
+      .split(';')[0]
+      .trim()
+      .toLowerCase();
+
+    const allowedAudio = [
+      'audio/mp4',
+      'audio/webm',
+      'audio/mpeg',
+      'audio/mp3',
+      'audio/m4a',
+      'audio/aac',
+      'audio/ogg',
+      'audio/wav',
+      'audio/flac'
+    ];
+
+    if (allowedAudio.indexOf(audioMime) === -1) {
+      throw new Error(
+        'Unsupported recording format: ' + payload.voiceMime
+      );
+    }
+
+    if (payload.voice.length > 11000000) {
+      throw new Error('Voice recording is too large.');
+    }
+
+    parts.push({
+      inlineData: {
+        mimeType: audioMime,
+        data: payload.voice
+      }
+    });
+  }
+
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    CRM.MODEL +
+    ':generateContent';
+
+  const response = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+
+    headers: {
+      'x-goog-api-key': apiKey
+    },
+
+    payload: JSON.stringify({
+      contents: [{
+        parts: parts
+      }],
+
+      generationConfig: {
+        responseMimeType: 'application/json'
+      }
+    }),
+
+    muteHttpExceptions: true
+  });
+
+  const result = JSON.parse(response.getContentText());
+
+  if (response.getResponseCode() !== 200) {
+    throw new Error(
+      'Gemini error: ' +
+      (
+        result.error && result.error.message
+          ? result.error.message
+          : response.getContentText()
+      )
+    );
+  }
+
+  if (
+    !result.candidates ||
+    !result.candidates.length ||
+    !result.candidates[0].content
+  ) {
+    throw new Error('Gemini returned no analysis.');
+  }
+
+  const output = result.candidates[0].content.parts
+    .map(p => p.text || '')
+    .join('');
+
+  try {
+    return JSON.parse(output);
+  } catch (err) {
+    throw new Error(
+      'Gemini returned invalid JSON. Please analyse this card again.'
+    );
+  }
+}
+
+// --------------------------------------------------
+// GOOGLE DRIVE FOLDER
+// --------------------------------------------------
+
+function getCRMFolder() {
+  const folders = DriveApp.getFoldersByName(CRM.DRIVE_FOLDER);
+
+  return folders.hasNext()
+    ? folders.next()
+    : DriveApp.createFolder(CRM.DRIVE_FOLDER);
+}
+
+// --------------------------------------------------
+// SAVE ONE CARD IMAGE
+// --------------------------------------------------
+
+function uploadOneCard(base64, mime, name, label) {
+  if (!base64 || !mime) {
+    return '';
+  }
+
+  validateCardImage(base64, mime, label);
+
+  const bytes = Utilities.base64Decode(base64);
+
+  const blob = Utilities.newBlob(
+    bytes,
+    mime,
+    name || ('business-card-' + label.toLowerCase())
+  );
+
+  return getCRMFolder().createFile(blob).getUrl();
+}
+
+// --------------------------------------------------
+// SAVE FRONT AND BACK IMAGES
+// --------------------------------------------------
+
+function uploadBusinessCards(data) {
+
+  const frontUrl = uploadOneCard(
+    data.cardBase64,
+    data.cardMime,
+    data.cardName,
+    'Front'
+  );
+
+  const backUrl = data.backCardBase64
+    ? uploadOneCard(
+        data.backCardBase64,
+        data.backCardMime,
+        data.backCardName,
+        'Back'
+      )
+    : '';
+
+  return 'Front: ' + frontUrl +
+    (backUrl ? '\nBack: ' + backUrl : '');
+}
+
+// --------------------------------------------------
+// SAVE CONTACT TO GOOGLE SHEETS
+// --------------------------------------------------
+
+function saveCRMContact(data) {
+
+  if (!data || !data.name || !String(data.name).trim()) {
+    throw new Error('Contact name is required.');
+  }
+
+  if (!data.cardBase64 || !data.cardMime) {
+    throw new Error('Original front business card is missing.');
+  }
+
+  const spreadsheetId =
+    PropertiesService.getScriptProperties()
+      .getProperty('SPREADSHEET_ID');
+
+  if (!spreadsheetId) {
+    throw new Error('Spreadsheet ID missing.');
+  }
+
+  const lock = LockService.getScriptLock();
+
+  lock.waitLock(30000);
+
+  try {
+
+    const ss = SpreadsheetApp.openById(spreadsheetId);
+
+    const sheet = ss.getSheetByName(CRM.SHEET_NAME);
+
+    if (!sheet) {
+      throw new Error(
+        'Contacts sheet not found. Run setupCRM first.'
+      );
+    }
+
+    const cardUrls = uploadBusinessCards(data);
+
+    const contactId = 'CNT-' + Utilities.getUuid();
+
+    const voiceNotes = [
+      data.voiceTranscript || '',
+      data.notes
+        ? 'Additional notes: ' + data.notes
+        : ''
+    ].filter(Boolean).join('\n\n');
+
+    sheet.appendRow([
+
+      contactId,
+
+      '',
+
+      new Date(),
+
+      data.name || '',
+      data.designation || '',
+      data.company || '',
+
+      data.mobile || '',
+      data.landline || '',
+      data.fax || '',
+
+      data.email || '',
+      data.website || '',
+
+      data.address || '',
+      data.country || '',
+      data.language || '',
+
+      voiceNotes,
+
+      data.summary || '',
+      data.opportunities || '',
+      data.followup || '',
+
+      cardUrls,
+
+      'New'
+
+    ]);
+
+    return 'Contact saved successfully: ' + contactId;
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// --------------------------------------------------
+// DRIVE UPLOAD TEST
+// --------------------------------------------------
+
+function testDriveUpload() {
+
+  const folder = getCRMFolder();
+
+  const file = folder.createFile(
+    'CRM_TEST.txt',
+    'Networking CRM Drive permission test',
+    MimeType.PLAIN_TEXT
+  );
+
+  Logger.log('Folder: ' + folder.getName());
+  Logger.log('Test file: ' + file.getUrl());
+
+  file.setTrashed(true);
+
+  Logger.log('Drive upload and cleanup successful.');
+}
