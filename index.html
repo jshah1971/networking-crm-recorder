@@ -18,8 +18,14 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 .top{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 22px;border-radius:0 0 26px 26px;margin-bottom:18px}
 .top .wrap{display:flex;align-items:center;justify-content:space-between}
+.top #segWrap{display:block}
+.top #segWrap.hidden{display:none}
 .top h1{font-size:20px;margin:0;letter-spacing:.2px}
 .top p{margin:4px 0 0;font-size:14px;opacity:.75}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px;margin-top:14px}
+.seg button{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:15px;font-weight:700;padding:9px 12px;border-radius:999px;cursor:pointer;opacity:.8}
+.seg button[aria-selected=true]{background:#fff;color:var(--brand);opacity:1}
+.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .icon-btn{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .panel{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,29,48,.06)}
 .panel h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
@@ -104,6 +110,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.4}
 .brief h3,.topic h3{font-size:13px;margin:10px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .brief h3:first-child{margin-top:0}
 .brief .title{font-weight:700;margin-bottom:6px}
+.list.pts{list-style:disc;padding-left:20px}
+.list.pts li{margin:3px 0;line-height:1.4}
 details.topic{border-top:1px solid var(--line);padding:10px 0}
 details.topic summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
 details.topic summary::-webkit-details-marker{display:none}
@@ -124,6 +132,12 @@ details.topic[open] summary:after{content:"\2013"}
     <button class="icon-btn" id="openSettings" aria-label="Settings">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
+  </div>
+  <div class="wrap hidden" id="segWrap">
+    <div class="seg" role="tablist" aria-label="Screen">
+      <button type="button" role="tab" id="tabScan" aria-selected="true">Scan card</button>
+      <button type="button" role="tab" id="tabMeeting" aria-selected="false">Meeting</button>
+    </div>
   </div>
 </div>
 
@@ -507,21 +521,29 @@ function renderResearch(){
       <button class="big-btn light" id="rerunBtn">Try research again</button>`;
     return;
   }
+  const pts=v=>Array.isArray(v)?v.filter(Boolean).map(String):String(v||"").split(/\n+/).map(x=>x.replace(/^\s*[-*\u2022]\s*/,"").trim()).filter(Boolean);
+  const list=(label,v)=>{const p=pts(v);return p.length?`${label?`<h3>${escapeHtml(label)}</h3>`:""}<ul class="list pts">${p.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>`:""};
+  // Version 4 results had a "briefing" instead of a strategy
+  let strategy=Array.isArray(r.strategy)?r.strategy:[];
   const b=r.briefing||{};
-  const block=(label,text)=>text?`<h3>${label}</h3><div class="pre">${escapeHtml(text)}</div>`:"";
-  let html=`<div class="small-note">Gathered by AI with Google Search. Check the figures before relying on them.</div>`;
-  if(b.pointers||b.suggestions||b.ideas){
-    html+=`<div class="brief"><div class="title">Briefing for your next conversation</div>${block("Key points",b.pointers)}${block("Talking points and negotiation",b.suggestions)}${block("Ideas",b.ideas)}</div>`;
+  if(!strategy.length) strategy=[["Key points",b.pointers],["Negotiation angles",b.suggestions],["Business ideas",b.ideas]].filter(x=>pts(x[1]).length).map(x=>({title:x[0],points:x[1]}));
+  let html="";
+  if(strategy.length){
+    html+=`<div class="brief"><div class="title">How to handle this relationship</div><div class="small-note" style="margin:0 0 4px">AI analysis of your conversation</div>${strategy.map(s=>list(s.title,s.points)).join("")}</div>`;
   }
-  (r.items||[]).forEach(it=>{
-    html+=`<details class="topic"><summary><span>${escapeHtml(it.title)}${it.kind==="suggested"?`<span class="tag grey">AI suggested</span>`:""}</span></summary>
-      ${block("Findings",it.findings)}${block("How to use it",it.suggestions)}${block("Ideas",it.ideas)}</details>`;
-  });
+  const items=r.items||[];
+  if(items.length){
+    html+=`<div class="small-note">Facts gathered by AI with Google Search. Check the figures before relying on them.</div>`;
+    items.forEach(it=>{
+      html+=`<details class="topic"><summary><span>${escapeHtml(it.title)}${it.kind==="suggested"?`<span class="tag grey">AI looked up</span>`:""}</span></summary>
+      ${list("",it.findings)}${list("How to use it",(pts(it.howToUse).length?pts(it.howToUse):pts(it.suggestions)).concat(pts(it.ideas)))}</details>`;
+    });
+  }
   const src=(r.sources||[]).filter(s=>safeUrl(s.url));
   if(src.length){
     html+=`<details class="topic"><summary><span>Sources (${src.length})</span></summary><ul class="list">${src.map(s=>`<li><a href="${escapeHtml(safeUrl(s.url))}" target="_blank" rel="noopener">${escapeHtml(s.title||s.url)}</a></li>`).join("")}</ul></details>`;
   }
-  if(!(r.items||[]).length&&!(b.pointers||b.suggestions||b.ideas)) html+=`<p class="muted">Nothing useful was found.</p>`;
+  if(!items.length&&!strategy.length) html+=`<p class="muted">Nothing useful was found.</p>`;
   box.innerHTML=html;
 }
 function renderFooter(){
@@ -541,13 +563,29 @@ function renderAll(){ renderMeeting(); renderLists(); renderResearch(); renderFo
 function showResult(r){
   R=r; editing="";
   if(!R.meeting) R.meeting={id:R.meetingId,title:R.title,date:R.date,summary:R.summary};
-  $("capture").classList.add("hidden");
-  $("result").classList.remove("hidden");
+  // The meeting is saved: clear the capture screen so it's ready for the next card
+  clearCapture();
   renderAll();
   renderWarnings(R.warnings||[]);
-  $("doneBtn").textContent="New meeting";
-  $("doneBtn").disabled=false;
-  $("barHint").textContent="Everything is saved";
+  $("segWrap").classList.remove("hidden");
+  showView("meeting");
+}
+
+/* Two screens: "scan" (capture the next card and voice note) and "meeting" (the last saved meeting). */
+function showView(v){
+  const meeting=v==="meeting"&&!!R;
+  $("capture").classList.toggle("hidden",meeting);
+  $("result").classList.toggle("hidden",!meeting);
+  $("tabScan").setAttribute("aria-selected",String(!meeting));
+  $("tabMeeting").setAttribute("aria-selected",String(meeting));
+  if(meeting){
+    $("doneBtn").textContent="Scan next card";
+    $("doneBtn").disabled=false;
+    $("barHint").textContent="Everything is saved";
+  }else{
+    $("doneBtn").textContent="Done";
+    refresh();
+  }
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -591,14 +629,10 @@ async function rerunResearch(btn){
   finally{ keepAwake(false); }
 }
 
-function newMeeting(){
-  if(editing&&!confirm("Discard the changes you haven't saved?")) return;
-  R=null; editing="";
+function clearCapture(){
   cards.forEach(c=>{URL.revokeObjectURL(c.front.url); if(c.back) URL.revokeObjectURL(c.back.url)});
   cards=[]; deleteAudio(); submissionId="";
-  $("result").classList.add("hidden"); $("capture").classList.remove("hidden");
-  $("doneBtn").textContent="Done";
-  refresh(); window.scrollTo({top:0,behavior:"smooth"});
+  refresh();
 }
 
 /* ---------- settings ---------- */
@@ -630,7 +664,9 @@ $("micBtn").onclick=toggleRecording;
 $("deleteAudio").onclick=deleteAudio;
 $("audioFileBtn").onclick=()=>{$("audioInput").value="";$("audioInput").click()};
 $("audioInput").onchange=e=>{const f=e.target.files[0]; if(f) setAudio(f,f.name)};
-$("doneBtn").onclick=()=>{ $("result").classList.contains("hidden")?done():newMeeting(); };
+$("doneBtn").onclick=()=>{ $("result").classList.contains("hidden")?done():showView("scan"); };
+$("tabScan").onclick=()=>showView("scan");
+$("tabMeeting").onclick=()=>showView("meeting");
 $("retryBtn").onclick=done;
 $("backBtn").onclick=()=>$("overlay").classList.add("hidden");
 $("openSettings").onclick=openSettings;
