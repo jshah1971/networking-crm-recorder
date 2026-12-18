@@ -2,146 +2,209 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14243a">
-<title>AI Networking CRM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1d30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Networking CRM</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:12px;font-family:Arial,Helvetica,sans-serif;background:#f2f5f9;color:#172334}
-.container{max-width:760px;margin:auto;padding-bottom:40px}
-header{background:#14243a;color:#fff;padding:20px;border-radius:12px;margin-bottom:15px}
-header h1{margin:0 0 6px;font-size:24px}
-header p{margin:0;opacity:.85}
-.card{background:#fff;padding:17px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 8px #0000000c}
-h2{font-size:18px;margin:0 0 12px}
-h3{margin:0;font-size:16px}
-label,.label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
-input,textarea,select{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:7px;font-size:15px;font-family:inherit;background:#fff}
-textarea{min-height:70px;resize:vertical}
-button,.btn{display:block;width:100%;padding:13px;border:0;border-radius:8px;font-weight:bold;font-size:14px;margin-top:9px;cursor:pointer;text-align:center;font-family:inherit}
-button:disabled{opacity:.55;cursor:default}
-.primary{background:#1769d2;color:#fff}
-.secondary{background:#e8eef6;color:#172334}
-.success{background:#13804b;color:#fff}
-.danger{background:#b83232;color:#fff}
-.link{background:none;color:#1769d2;width:auto;padding:4px 0;margin:0;font-weight:normal;text-decoration:underline}
-.status{padding:12px;border-radius:8px;margin:0 0 14px;white-space:pre-wrap;display:none;position:sticky;top:8px;z-index:5;box-shadow:0 2px 8px #0000001a}
-.info{display:block;background:#e8f1ff;color:#174b89}
-.ok{display:block;background:#e5f7ed;color:#12643b}
-.error{display:block;background:#fdeaea;color:#a32626}
-.small{font-size:12px;color:#64748b;line-height:1.5}
-.photo{width:100%;max-height:190px;object-fit:contain;margin-top:8px;border-radius:6px;background:#f6f8fb}
-.thumb{width:100%;max-height:140px;object-fit:contain;border-radius:6px;background:#f6f8fb;margin-bottom:6px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pick .btn{margin-top:0}
+:root{
+  --ink:#14202f;--muted:#66758a;--line:#e3e8ef;--bg:#f3f5f9;--card:#fff;
+  --brand:#0f1d30;--blue:#1f6fe5;--blue-soft:#e8f0fd;--red:#d93838;--green:#12805a;--green-soft:#e3f5ec;
+  --amber:#8a5a00;--amber-soft:#fff4dc;--radius:18px
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.top{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 22px;border-radius:0 0 26px 26px;margin-bottom:18px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between}
+.top h1{font-size:20px;margin:0;letter-spacing:.2px}
+.top p{margin:4px 0 0;font-size:14px;opacity:.75}
+.icon-btn{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.panel{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,29,48,.06)}
+.panel h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.big-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:18px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.big-btn.primary{background:var(--blue);color:#fff}
+.big-btn.light{background:var(--blue-soft);color:var(--blue)}
+.big-btn:disabled{opacity:.45;cursor:default}
+.text-btn{background:none;border:0;color:var(--blue);font-size:15px;font-weight:600;padding:10px 4px;cursor:pointer;font-family:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.center{text-align:center}
 .hidden{display:none!important}
-.item{border:1px solid #dbe3ed;border-radius:10px;padding:13px;margin-top:14px}
-.item.off{opacity:.5}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.check{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px;margin:0}
-.check input{width:20px;height:20px}
-details>summary{cursor:pointer;font-weight:bold;font-size:16px}
-details[open]>summary{margin-bottom:6px}
-hr{border:0;border-top:1px solid #e5e9f0;margin:14px 0}
-@media(max-width:520px){.grid,.grid3{grid-template-columns:1fr}}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+
+/* cards */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{position:relative;border-radius:12px;overflow:hidden;background:#eef1f6;aspect-ratio:1.6;border:1px solid var(--line)}
+.tile img.front{width:100%;height:100%;object-fit:cover;display:block}
+.tile img.back{position:absolute;right:6px;bottom:6px;width:38%;aspect-ratio:1.6;object-fit:cover;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tile .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(15,29,48,.7);color:#fff;font-size:16px;line-height:28px;cursor:pointer}
+.tile .add-back{position:absolute;left:6px;bottom:6px;border:0;border-radius:8px;background:rgba(255,255,255,.92);color:var(--ink);font-size:12px;font-weight:700;padding:6px 8px;cursor:pointer}
+.tile .num{position:absolute;top:6px;left:6px;background:rgba(15,29,48,.7);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:3px 7px}
+
+/* voice */
+.mic-wrap{display:flex;flex-direction:column;align-items:center;padding:6px 0 4px}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(217,56,56,.35)}
+.mic.rec{animation:pulse 1.4s infinite}
+.mic.rec .dot{width:28px;height:28px;border-radius:6px;background:#fff}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,56,56,.5)}70%{box-shadow:0 0 0 22px rgba(217,56,56,0)}100%{box-shadow:0 0 0 0 rgba(217,56,56,0)}}
+.timer{font-size:28px;font-weight:700;margin-top:12px;font-variant-numeric:tabular-nums}
+.hint{margin-top:6px}
+.clip{display:flex;align-items:center;gap:10px;background:var(--green-soft);border-radius:12px;padding:10px 12px;margin-top:8px}
+.clip audio{flex:1;height:36px;min-width:0}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(243,245,249,.94);backdrop-filter:blur(8px);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bar .muted{text-align:center;margin-top:6px;font-size:13px}
+
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(15,29,48,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:20}
+.spinner{width:56px;height:56px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:#fff;animation:spin 1s linear infinite;margin-bottom:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay h2{margin:0 0 8px;font-size:22px}
+.overlay p{margin:0;opacity:.8;max-width:340px;line-height:1.5}
+.overlay .big-btn{max-width:320px;margin-top:14px}
+
+/* result */
+.done-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.check{width:44px;height:44px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
+.done-head h2{margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.list li:first-child{border-top:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px;background:var(--blue-soft);color:var(--blue)}
+.tag.grey{background:#eef1f6;color:var(--muted)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.when{font-weight:700;display:block}
+a{color:var(--blue)}
+.note{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:12px;font-size:14px;line-height:1.45;margin-bottom:14px}
+
+/* settings */
+dialog{border:0;border-radius:var(--radius);padding:0;width:min(92vw,460px)}
+dialog::backdrop{background:rgba(15,29,48,.55)}
+.dlg{padding:20px}
+.dlg h3{margin:0 0 4px}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=url],input[type=password]{width:100%;padding:12px;border:1px solid #cfd7e2;border-radius:10px;font-size:16px;font-family:inherit}
+.status{font-size:14px;margin-top:10px;min-height:20px}
+.status.ok{color:var(--green)}.status.err{color:var(--red)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
-<div class="container">
-<header>
-<h1>AI Networking CRM</h1>
-<p>Scan cards, record the conversation, and turn it into contacts and follow-ups.</p>
-</header>
 
-<div id="status" class="status" role="status" aria-live="polite"></div>
-
-<details class="card" id="settingsBox">
-<summary>Settings</summary>
-<label for="userName">Your name (saved as "Captured By")</label>
-<input id="userName" autocomplete="name">
-<label for="apiUrl">Back-end URL</label>
-<input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-<label for="accessKey">Access key (only if you set APP_KEY in Apps Script)</label>
-<input id="accessKey" type="password" autocomplete="off">
-<p class="small">These are kept on this device only.</p>
-<button class="secondary" id="saveSettings" type="button">Save settings</button>
-<button class="secondary" id="testConnection" type="button">Test connection</button>
-</details>
-
-<!-- STEP 1: CAPTURE -->
-<div id="captureStep">
-<section class="card">
-<h2>1. Meeting</h2>
-<div class="grid">
-<div><label for="meetingDate">Date</label><input id="meetingDate" type="date"></div>
-<div><label for="meetingTitle">Event or title (optional)</label><input id="meetingTitle" placeholder="Trade fair, lunch, call..."></div>
-</div>
-<label for="meetingLocation">Location (optional)</label>
-<input id="meetingLocation">
-<label for="notes">Notes</label>
-<textarea id="notes" placeholder="Context, interests, products discussed, what you promised..."></textarea>
-
-<span class="label">Voice recording (optional)</span>
-<button class="primary" id="record" type="button">Start recording</button>
-<button class="danger hidden" id="stop" type="button">Stop recording</button>
-<label class="btn secondary" id="audioPick">Or choose an audio file<input type="file" accept="audio/*" id="audioFile" hidden></label>
-<audio id="playback" controls class="hidden" style="width:100%;margin-top:10px"></audio>
-<button class="secondary hidden" id="deleteAudio" type="button">Delete recording</button>
-</section>
-
-<section class="card">
-<h2>2. Business cards</h2>
-<p class="small">One photo per card, with the back if it has details. A photo showing several cards also works. Photos are shrunk on your phone before they are sent.</p>
-<div id="cards"></div>
-<button class="secondary" id="addCard" type="button">+ Add another card</button>
-</section>
-
-<button class="primary" id="analyse" type="button">Analyse meeting and cards</button>
+<div class="top">
+  <div class="wrap">
+    <div>
+      <h1>Networking CRM</h1>
+      <p>Snap the card. Talk about the meeting. That's it.</p>
+    </div>
+    <button class="icon-btn" id="openSettings" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
 </div>
 
-<!-- STEP 2: REVIEW -->
-<div id="reviewStep" class="hidden">
-<section class="card">
-<h2>3. Review the meeting</h2>
-<label for="rTitle">Title</label><input id="rTitle">
-<label for="rSummary">Summary</label><textarea id="rSummary"></textarea>
-<label for="rOpportunities">Business opportunities</label><textarea id="rOpportunities"></textarea>
-<details style="margin-top:12px"><summary style="font-size:14px">Transcript</summary>
-<textarea id="rTranscript" style="min-height:140px"></textarea></details>
-</section>
+<main class="wrap">
 
-<section class="card">
-<h2>4. Review contacts</h2>
-<div id="contactsReview"></div>
-</section>
+  <!-- CAPTURE -->
+  <div id="capture">
+    <section class="panel">
+      <h2>Business cards</h2>
+      <button class="big-btn primary" id="scanBtn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span id="scanLabel">Scan a card</span>
+      </button>
+      <div class="center"><button class="text-btn" id="galleryBtn">Choose photos instead</button></div>
+      <div class="tiles" id="tiles"></div>
+      <p class="muted hidden" id="cardsHint">Tap "Add back" if the back has details. A photo of several cards also works.</p>
+      <input type="file" accept="image/*" capture="environment" id="cameraInput" hidden>
+      <input type="file" accept="image/*" multiple id="galleryInput" hidden>
+    </section>
 
-<section class="card">
-<h2>5. Action items</h2>
-<p class="small">You get a daily email for open items that have a due date.</p>
-<div id="actionsReview"></div>
-<button class="secondary" id="addAction" type="button">+ Add action item</button>
-</section>
+    <section class="panel">
+      <h2>Voice note</h2>
+      <div class="mic-wrap" id="micWrap">
+        <button class="mic" id="micBtn" aria-label="Record">
+          <svg id="micIcon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span class="dot hidden" id="stopIcon"></span>
+        </button>
+        <div class="timer hidden" id="timer">0:00</div>
+        <p class="muted hint center" id="micHint">Tap and say who you met, what you discussed, prices, and what happens next.</p>
+      </div>
+      <div class="clip hidden" id="clip">
+        <audio id="playback" controls preload="metadata"></audio>
+        <button class="text-btn" id="deleteAudio">Delete</button>
+      </div>
+      <div class="center"><button class="text-btn" id="audioFileBtn">Upload a recording instead</button></div>
+      <input type="file" accept="audio/*" id="audioInput" hidden>
+    </section>
+  </div>
 
-<button class="success" id="saveAll" type="button">Save to Google Sheet</button>
-<button class="secondary" id="editAgain" type="button">Go back and change photos or notes</button>
-<button class="secondary" id="startOver" type="button">Start a new meeting</button>
+  <!-- RESULT -->
+  <div id="result" class="hidden">
+    <section class="panel">
+      <div class="done-head">
+        <div class="check"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div><h2 id="rTitle">Saved</h2><div class="muted" id="rDate"></div></div>
+      </div>
+      <p class="muted" id="rSummary" style="margin:12px 0 0"></p>
+    </section>
+    <div class="note hidden" id="rWarnings"></div>
+    <section class="panel hidden" id="rFollowWrap"><h2>On your calendar</h2><ul class="list" id="rFollow"></ul></section>
+    <section class="panel hidden" id="rContactsWrap"><h2>Contacts</h2><ul class="list" id="rContacts"></ul></section>
+    <section class="panel hidden" id="rOppWrap"><h2>Opportunities</h2><ul class="list" id="rOpp"></ul></section>
+    <section class="panel hidden" id="rTasksWrap"><h2>Other to-dos</h2><ul class="list" id="rTasks"></ul></section>
+    <section class="panel">
+      <p class="muted" id="rFooter" style="margin:0 0 12px"></p>
+      <a class="big-btn light" id="rSheet" target="_blank" rel="noopener" style="text-decoration:none">Open Google Sheet</a>
+    </section>
+  </div>
+</main>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <button class="big-btn primary" id="doneBtn" disabled>Done</button>
+    <div class="muted" id="barHint">Add a card or a voice note</div>
+  </div>
 </div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="spinner" id="spinner"></div>
+  <h2 id="ovTitle">Saving your meeting</h2>
+  <p id="ovText">Reading the cards, listening to your note, researching and filing everything. This usually takes under a minute. Keep this page open.</p>
+  <button class="big-btn primary hidden" id="retryBtn">Try again</button>
+  <button class="big-btn light hidden" id="backBtn">Back</button>
 </div>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg" id="settingsForm">
+    <h3>Settings</h3>
+    <p class="muted" style="margin:0">Only needed once on each device.</p>
+    <label for="sUrl">Back-end URL</label>
+    <input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+    <label for="sKey">Access key</label>
+    <input type="password" id="sKey" autocomplete="off" placeholder="Only if you set APP_KEY">
+    <label for="sName">Your name (optional)</label>
+    <input type="text" id="sName" autocomplete="name" placeholder="Saved as Captured By">
+    <div class="status" id="sStatus"></div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="text-btn" id="sTest">Test connection</button>
+      <button type="button" class="big-btn primary" id="sSave" style="width:auto;padding:12px 22px">Save</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 /* ==================== CONFIG ==================== */
-// Paste your Apps Script web app URL (ending in /exec) between the quotes,
-// or leave it empty and enter it under Settings in the app.
-// If you keep a proxy such as a Cloudflare Worker in front of Apps Script,
-// put the proxy's URL here instead. The request format is unchanged.
+// Paste your Apps Script web app URL (ending in /exec) between the quotes.
+// Then nobody needs to open Settings. A proxy URL (such as a Cloudflare Worker) also works here.
 const DEFAULT_API_URL = "";
 
-const MAX_IMAGE_SIDE = 1600;  // longest side of a photo after shrinking, in pixels
+const MAX_IMAGE_SIDE = 1600;   // longest side of a photo after shrinking, in pixels
 const JPEG_QUALITY = 0.82;
-const MAX_CARDS = 10;         // must match CRM.MAX_CARDS in Code.gs
-const MAX_AUDIO_MB = 12;      // larger recordings are too big to send in one request
+const MAX_CARDS = 10;          // must match CRM.MAX_CARDS in Code.gs
+const MAX_AUDIO_MB = 12;       // larger recordings are too big to send in one request
 /* ================================================ */
 
 const $ = id => document.getElementById(id);
@@ -149,66 +212,22 @@ const store = {
   get(k){try{return localStorage.getItem("crm."+k)||""}catch(e){return ""}},
   set(k,v){try{localStorage.setItem("crm."+k,v)}catch(e){}}
 };
-const CONTACT_INPUTS = [
-  ["name","Name"],["designation","Designation"],["company","Company"],["mobile","Mobile"],
-  ["landline","Landline"],["fax","Fax"],["email","Email"],["website","Website"],
-  ["country","Country"],["language","Language"]
-];
-const CONTACT_AREAS = [
-  ["address","Address"],["summary","About this contact"],["opportunities","Opportunities"],
-  ["followup","Follow-up"],["notes","Notes from the conversation"]
-];
+const AUDIO_EXT = {m4a:"audio/mp4",mp4:"audio/mp4",aac:"audio/aac",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",oga:"audio/ogg",webm:"audio/webm",flac:"audio/flac"};
 
-let state = newState();
-let recorder = null, chunks = [];
+let cards = [];          // [{front:{data,mime,url}, back:{...}|null}]
+let audio = null;        // {blob,mime,url}
+let submissionId = "";
+let pendingBackFor = -1; // card index waiting for a back photo
+let recorder = null, recChunks = [], recBytes = 0, recStart = 0, recTimer = null, wakeLock = null;
 
-function newState(){
-  return {cards:[{front:null,back:null}], audio:null, analysis:null, analysedCards:[], saved:false, busy:false};
-}
-
-/* ---------- status ---------- */
-function status(msg,type="info"){
-  const el=$("status");
-  el.textContent=msg; el.className="status "+type;
-}
-function clearStatus(){ $("status").className="status"; }
-
-/* ---------- settings ---------- */
+/* ---------- helpers ---------- */
 function apiUrl(){ return (store.get("apiUrl")||DEFAULT_API_URL).trim(); }
-function loadSettings(){
-  $("userName").value=store.get("userName");
-  $("apiUrl").value=apiUrl();
-  $("accessKey").value=store.get("accessKey");
-  if(!apiUrl()||!store.get("userName")) $("settingsBox").open=true;
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),3200);
 }
-function saveSettings(){
-  store.set("userName",$("userName").value.trim());
-  store.set("apiUrl",$("apiUrl").value.trim());
-  store.set("accessKey",$("accessKey").value.trim());
-}
-
-/* ---------- API ---------- */
-async function callAPI(action,payload){
-  const url=apiUrl();
-  if(!url){ $("settingsBox").open=true; throw Error("Add the back-end URL in Settings first."); }
-  let response;
-  try{
-    response=await fetch(url,{
-      method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},  // keeps the request "simple", so no CORS preflight
-      body:JSON.stringify({action,key:store.get("accessKey"),payload})
-    });
-  }catch(e){
-    throw Error("Could not reach the back end. Check the URL in Settings and that the web app is deployed with access for \"Anyone\".");
-  }
-  const raw=await response.text();
-  let data;
-  try{data=JSON.parse(raw)}catch(e){throw Error("Unexpected reply from the back end: "+raw.slice(0,250))}
-  if(!response.ok||!data.success) throw Error(data.error||"The request failed.");
-  return data.result;
-}
-
-/* ---------- files ---------- */
+function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function newId(){ return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)); }
 function blobToBase64(blob){
   return new Promise((resolve,reject)=>{
     const r=new FileReader();
@@ -219,333 +238,267 @@ function blobToBase64(blob){
 }
 function shrinkImage(file){
   return new Promise((resolve,reject)=>{
-    const src=URL.createObjectURL(file);
-    const img=new Image();
+    const src=URL.createObjectURL(file), img=new Image();
     img.onload=()=>{
       const scale=Math.min(1,MAX_IMAGE_SIDE/Math.max(img.naturalWidth,img.naturalHeight));
       const w=Math.max(1,Math.round(img.naturalWidth*scale)), h=Math.max(1,Math.round(img.naturalHeight*scale));
-      const canvas=document.createElement("canvas");
-      canvas.width=w; canvas.height=h;
-      const ctx=canvas.getContext("2d");
-      ctx.fillStyle="#fff"; ctx.fillRect(0,0,w,h);
-      ctx.drawImage(img,0,0,w,h);
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
       URL.revokeObjectURL(src);
-      canvas.toBlob(b=>b?resolve(b):reject(Error("Could not shrink this photo.")),"image/jpeg",JPEG_QUALITY);
+      c.toBlob(b=>b?resolve(b):reject(Error("Could not shrink this photo.")),"image/jpeg",JPEG_QUALITY);
     };
-    img.onerror=()=>{URL.revokeObjectURL(src);reject(Error("This photo format can't be opened here. Please use JPG or PNG."))};
+    img.onerror=()=>{URL.revokeObjectURL(src);reject(Error("This photo can't be opened here. Please use JPG or PNG."))};
     img.src=src;
   });
 }
-
-/* ---------- cards ---------- */
-function renderCards(){
-  const wrap=$("cards");
-  wrap.innerHTML="";
-  state.cards.forEach((c,i)=>{
-    const box=document.createElement("div");
-    box.className="item";
-    box.innerHTML=`<div class="row"><h3>Card ${i+1}</h3>${state.cards.length>1?`<button type="button" class="link" data-remove="${i}">Remove</button>`:""}</div>
-      ${sideHtml(i,"front","Front")}
-      ${sideHtml(i,"back","Back (optional)")}`;
-    wrap.appendChild(box);
-  });
-  $("addCard").disabled=state.cards.length>=MAX_CARDS;
+async function photoFromFile(file){
+  const blob=await shrinkImage(file);
+  return {data:await blobToBase64(blob),mime:"image/jpeg",url:URL.createObjectURL(blob)};
 }
-function sideHtml(i,side,label){
-  const img=state.cards[i][side];
-  return `<span class="label">${label}</span>
-    <div class="pick">
-      <label class="btn secondary">Camera<input type="file" accept="image/*" capture="environment" data-card="${i}" data-side="${side}" hidden></label>
-      <label class="btn secondary">Gallery<input type="file" accept="image/*" data-card="${i}" data-side="${side}" hidden></label>
-    </div>
-    ${img?`<img class="photo" src="${img.url}" alt="${label} of card ${i+1}">
-      <div class="row small"><span>${img.kb} KB after shrinking</span><button type="button" class="link" data-clear="${i}" data-side="${side}">Remove photo</button></div>`:""}`;
-}
-async function onCardFile(input){
-  const file=input.files[0]; if(!file) return;
-  const i=Number(input.dataset.card), side=input.dataset.side;
-  if(!file.type.startsWith("image/")){status("Please choose a photo.","error");return}
+async function keepAwake(on){
   try{
-    status("Preparing photo...","info");
-    const blob=await shrinkImage(file);
-    const old=state.cards[i][side];
-    if(old) URL.revokeObjectURL(old.url);
-    state.cards[i][side]={data:await blobToBase64(blob),mime:"image/jpeg",url:URL.createObjectURL(blob),kb:Math.round(blob.size/1024)};
-    renderCards();
-    status(`Card ${i+1} ${side} photo ready.`,"ok");
-  }catch(e){status(e.message,"error")}
+    if(on&&"wakeLock" in navigator&&!wakeLock) wakeLock=await navigator.wakeLock.request("screen");
+    if(!on&&wakeLock){await wakeLock.release();wakeLock=null}
+  }catch(e){}
+}
+function fmtWhen(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(s||""); if(!m) return s||"";
+  const d=new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0));
+  const opts={weekday:"short",day:"numeric",month:"short"};
+  if(m[4]){opts.hour="numeric";opts.minute="2-digit"}
+  return d.toLocaleString(undefined,opts);
 }
 
-/* ---------- audio ---------- */
-function pickRecorderType(){
+/* ---------- capture state ---------- */
+function refresh(){
+  const tiles=$("tiles"); tiles.innerHTML="";
+  cards.forEach((c,i)=>{
+    const t=document.createElement("div"); t.className="tile";
+    t.innerHTML=`<img class="front" src="${c.front.url}" alt="Card ${i+1}">
+      ${c.back?`<img class="back" src="${c.back.url}" alt="Back of card ${i+1}">`:`<button class="add-back" data-back="${i}">+ Add back</button>`}
+      <span class="num">${i+1}</span>
+      <button class="x" data-remove="${i}" aria-label="Remove card ${i+1}">&times;</button>`;
+    tiles.appendChild(t);
+  });
+  $("cardsHint").classList.toggle("hidden",!cards.length);
+  $("scanLabel").textContent=cards.length?"Scan another card":"Scan a card";
+  $("scanBtn").disabled=cards.length>=MAX_CARDS;
+  $("galleryBtn").disabled=cards.length>=MAX_CARDS;
+
+  const recording=recorder&&recorder.state==="recording";
+  const ready=(cards.length||audio)&&!recording;
+  $("doneBtn").disabled=!ready;
+  $("barHint").textContent=recording?"Stop the recording first":
+    ready?`${cards.length} card${cards.length===1?"":"s"}${audio?" and a voice note":", no voice note"}`:"Add a card or a voice note";
+}
+
+async function onCamera(file){
+  if(!file) return;
+  try{
+    const photo=await photoFromFile(file);
+    if(pendingBackFor>=0&&cards[pendingBackFor]){ cards[pendingBackFor].back=photo; }
+    else{ cards.push({front:photo,back:null}); }
+  }catch(e){toast(e.message)}
+  pendingBackFor=-1; refresh();
+}
+async function onGallery(files){
+  for(const f of [...files]){
+    if(cards.length>=MAX_CARDS){toast(`Up to ${MAX_CARDS} cards at a time`);break}
+    try{cards.push({front:await photoFromFile(f),back:null})}catch(e){toast(e.message)}
+  }
+  refresh();
+}
+
+/* ---------- voice ---------- */
+function recorderType(){
   const types=["audio/mp4","audio/ogg;codecs=opus","audio/webm;codecs=opus","audio/webm"];
   return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
 }
-const AUDIO_EXT={m4a:"audio/mp4",mp4:"audio/mp4",aac:"audio/aac",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",oga:"audio/ogg",webm:"audio/webm",flac:"audio/flac"};
 function setAudio(blob,name){
   let mime=(blob.type||"").split(";")[0];
-  if(!mime) mime=AUDIO_EXT[String(name).split(".").pop().toLowerCase()]||"";
-  if(!mime){status("This audio format isn't supported. Please use M4A, MP3 or WAV.","error");return false}
-  if(blob.size>MAX_AUDIO_MB*1024*1024){
-    status(`This recording is larger than ${MAX_AUDIO_MB} MB. Please use a shorter one.`,"error");return false;
-  }
-  if(state.audio) URL.revokeObjectURL(state.audio.url);
-  state.audio={blob,mime,name,url:URL.createObjectURL(blob)};
-  $("playback").src=state.audio.url;
-  $("playback").classList.remove("hidden");
-  $("deleteAudio").classList.remove("hidden");
-  return true;
+  if(!mime) mime=AUDIO_EXT[String(name||"").split(".").pop().toLowerCase()]||"";
+  if(!mime){toast("That audio format isn't supported. Use M4A, MP3 or WAV.");return}
+  if(blob.size>MAX_AUDIO_MB*1024*1024){toast(`Recording is over ${MAX_AUDIO_MB} MB. Please keep it shorter.`);return}
+  if(audio) URL.revokeObjectURL(audio.url);
+  audio={blob,mime,url:URL.createObjectURL(blob)};
+  $("playback").src=audio.url;
+  $("clip").classList.remove("hidden");
+  $("micHint").textContent="Voice note ready. Tap the button to record it again.";
+  refresh();
 }
-async function startRecording(){
+async function toggleRecording(){
+  if(recorder&&recorder.state==="recording"){ recorder.stop(); return; }
+  if(audio&&!confirm("Replace the voice note you already have?")) return;
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    const type=pickRecorderType();
+    const type=recorderType();
     recorder=new MediaRecorder(stream,type?{mimeType:type}:{});
-    chunks=[];
-    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recChunks=[]; recBytes=0;
+    recorder.ondataavailable=e=>{
+      if(!e.data.size) return;
+      recChunks.push(e.data); recBytes+=e.data.size;
+      if(recBytes>(MAX_AUDIO_MB-0.5)*1024*1024&&recorder.state==="recording"){recorder.stop();toast("Recording stopped at the size limit")}
+    };
     recorder.onstop=()=>{
       stream.getTracks().forEach(t=>t.stop());
-      const blob=new Blob(chunks,{type:recorder.mimeType||type||"audio/webm"});
-      if(setAudio(blob,"recording")) status("Recording ready.","ok");
-      $("record").classList.remove("hidden");
-      $("stop").classList.add("hidden");
+      clearInterval(recTimer); keepAwake(false);
+      $("micBtn").classList.remove("rec"); $("micIcon").classList.remove("hidden"); $("stopIcon").classList.add("hidden");
+      $("timer").classList.add("hidden");
+      setAudio(new Blob(recChunks,{type:recorder.mimeType||type||"audio/webm"}),"recording");
+      refresh();
     };
     recorder.start(1000);
-    $("record").classList.add("hidden");
-    $("stop").classList.remove("hidden");
-    status("Recording... tap Stop when the conversation ends.","info");
-  }catch(e){status("Microphone error: "+e.message,"error")}
+    recStart=Date.now();
+    $("micBtn").classList.add("rec"); $("micIcon").classList.add("hidden"); $("stopIcon").classList.remove("hidden");
+    $("timer").textContent="0:00"; $("timer").classList.remove("hidden");
+    $("micHint").textContent="Recording. Tap to stop.";
+    recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$("timer").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},500);
+    keepAwake(true);
+    refresh();
+  }catch(e){toast("Microphone error: "+e.message)}
 }
-function stopRecording(){ if(recorder&&recorder.state==="recording") recorder.stop(); }
 function deleteAudio(){
-  if(state.audio) URL.revokeObjectURL(state.audio.url);
-  state.audio=null;
-  $("playback").removeAttribute("src");
-  $("playback").classList.add("hidden");
-  $("deleteAudio").classList.add("hidden");
-  $("audioFile").value="";
-  status("Recording deleted.","info");
+  if(audio) URL.revokeObjectURL(audio.url);
+  audio=null; $("playback").removeAttribute("src"); $("clip").classList.add("hidden");
+  $("micHint").textContent="Tap and say who you met, what you discussed, prices, and what happens next.";
+  refresh();
 }
 
-/* ---------- analyse ---------- */
-async function analyse(){
-  if(state.busy) return;
-  if(recorder&&recorder.state==="recording"){status("Stop the recording first.","error");return}
-  const missingFront=state.cards.findIndex(c=>c.back&&!c.front);
-  if(missingFront>=0){status(`Card ${missingFront+1} has a back but no front photo.`,"error");return}
-  const cards=state.cards.filter(c=>c.front);
-  const notes=$("notes").value.trim();
-  if(!cards.length&&!state.audio&&!notes){status("Add a card photo, a recording or some notes first.","error");return}
-
-  state.busy=true; $("analyse").disabled=true;
+/* ---------- API ---------- */
+async function callAPI(action,payload){
+  const url=apiUrl();
+  if(!url){ openSettings(); throw Error("Add the back-end URL in Settings first."); }
+  let response;
   try{
-    status(`Analysing ${cards.length} card(s)${state.audio?" and the recording":""}. This can take up to a minute...`,"info");
+    response=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action,key:store.get("accessKey"),payload})});
+  }catch(e){ throw Error("Couldn't reach the back end. Check your connection, then try again."); }
+  const raw=await response.text();
+  let data; try{data=JSON.parse(raw)}catch(e){throw Error("Unexpected reply from the back end. Check the URL in Settings.")}
+  if(!response.ok||!data.success) throw Error(data.error||"The request failed.");
+  return data.result;
+}
+
+/* ---------- done ---------- */
+function showOverlay(mode,msg){
+  $("overlay").classList.remove("hidden");
+  const busy=mode==="busy";
+  $("spinner").classList.toggle("hidden",!busy);
+  $("retryBtn").classList.toggle("hidden",busy);
+  $("backBtn").classList.toggle("hidden",busy);
+  $("ovTitle").textContent=busy?"Saving your meeting":"That didn't work";
+  $("ovText").textContent=busy?"Reading the cards, listening to your note, researching and filing everything. This usually takes under a minute. Keep this page open.":msg;
+}
+async function done(){
+  if($("doneBtn").disabled) return;
+  if(!apiUrl()){openSettings();return}
+  if(!submissionId) submissionId=newId();
+  showOverlay("busy"); keepAwake(true);
+  try{
     const payload={
-      meetingDate:$("meetingDate").value,
-      title:$("meetingTitle").value.trim(),
-      notes,
+      submissionId,
+      capturedBy:store.get("userName"),
       cards:cards.map(c=>({front:{data:c.front.data,mime:c.front.mime},back:c.back?{data:c.back.data,mime:c.back.mime}:null})),
-      audio:state.audio?await blobToBase64(state.audio.blob):"",
-      audioMime:state.audio?state.audio.mime:""
+      audio:audio?await blobToBase64(audio.blob):"",
+      audioMime:audio?audio.mime:""
     };
-    const result=await callAPI("analyse",payload);
-    state.analysis=result; state.analysedCards=cards; state.saved=false;
-    renderReview();
-    $("captureStep").classList.add("hidden");
-    $("reviewStep").classList.remove("hidden");
-    window.scrollTo({top:0,behavior:"smooth"});
-    const n=result.contacts.length, a=result.actionItems.length;
-    status(`Found ${n} contact(s) and ${a} action item(s). Check everything, then save.`,"ok");
-  }catch(e){status("Analysis error: "+e.message,"error")}
-  finally{state.busy=false; $("analyse").disabled=false}
+    const result=await callAPI("process",payload);
+    showResult(result);
+    $("overlay").classList.add("hidden");
+  }catch(e){ showOverlay("error",e.message); }
+  finally{ keepAwake(false); }
 }
 
-/* ---------- review ---------- */
-function renderReview(){
-  const a=state.analysis;
-  $("rTitle").value=a.meeting.title||$("meetingTitle").value;
-  $("rSummary").value=a.meeting.summary||"";
-  $("rOpportunities").value=a.meeting.opportunities||"";
-  $("rTranscript").value=a.meeting.transcript||"";
-
-  const wrap=$("contactsReview");
-  wrap.innerHTML="";
-  if(!a.contacts.length) wrap.innerHTML=`<p class="small">No business cards were read. You can still save the meeting and its action items.</p>`;
-  a.contacts.forEach((c,i)=>{
-    const card=state.analysedCards[c.cardNumber-1];
-    const box=document.createElement("div");
-    box.className="item"; box.id="contact"+i;
-    box.innerHTML=`<div class="row"><h3>Contact ${i+1}</h3>
-        <label class="check"><input type="checkbox" id="include${i}" checked> Save</label></div>
-      ${card?`<img class="thumb" src="${card.front.url}" alt="Card photo" style="margin-top:10px">`:""}
-      <div class="grid">${CONTACT_INPUTS.map(([k,l])=>`<div><label for="c${i}_${k}">${l}</label><input id="c${i}_${k}"></div>`).join("")}</div>
-      ${CONTACT_AREAS.map(([k,l])=>`<label for="c${i}_${k}">${l}</label><textarea id="c${i}_${k}"></textarea>`).join("")}`;
-    wrap.appendChild(box);
-    [...CONTACT_INPUTS,...CONTACT_AREAS].forEach(([k])=>{ $(`c${i}_${k}`).value=c[k]||""; });
-    $("include"+i).addEventListener("change",e=>{box.classList.toggle("off",!e.target.checked)});
-    $(`c${i}_name`).addEventListener("input",refreshContactOptions);
-  });
-
-  $("actionsReview").innerHTML="";
-  a.actionItems.forEach(addActionRow);
-  if(!a.actionItems.length) $("actionsReview").innerHTML=`<p class="small" id="noActions">No action items were found. Add one if you need it.</p>`;
-  $("saveAll").disabled=false;
-  $("saveAll").textContent="Save to Google Sheet";
+function fillList(id,items,render){
+  $(id+"Wrap").classList.toggle("hidden",!items.length);
+  $(id).innerHTML=items.map(render).join("");
 }
-function contactOptions(selected){
-  const opts=[`<option value="">Not linked to a contact</option>`];
-  (state.analysis?state.analysis.contacts:[]).forEach((c,i)=>{
-    const el=$(`c${i}_name`);
-    const name=(el?el.value:c.name)||`Contact ${i+1}`;
-    opts.push(`<option value="c${i}" ${selected==="c"+i?"selected":""}>${escapeHtml(name)}</option>`);
-  });
-  return opts.join("");
-}
-function refreshContactOptions(){
-  document.querySelectorAll(".a-contact").forEach(sel=>{const v=sel.value; sel.innerHTML=contactOptions(v);});
-}
-function addActionRow(item){
-  item=item||{description:"",contactIndex:-1,owner:"Me",dueDate:"",priority:"Medium"};
-  const empty=$("noActions"); if(empty) empty.remove();
-  const box=document.createElement("div");
-  box.className="item action";
-  box.innerHTML=`<div class="row"><h3>Action item</h3><button type="button" class="link" data-remove-action>Remove</button></div>
-    <label>What needs doing</label><textarea class="a-desc"></textarea>
-    <div class="grid">
-      <div><label>Contact</label><select class="a-contact">${contactOptions(item.contactIndex>=0?"c"+item.contactIndex:"")}</select></div>
-      <div><label>Owner</label><input class="a-owner"></div>
-      <div><label>Due date</label><input type="date" class="a-due"></div>
-      <div><label>Priority</label><select class="a-priority"><option>High</option><option>Medium</option><option>Low</option></select></div>
-    </div>`;
-  box.querySelector(".a-desc").value=item.description||"";
-  box.querySelector(".a-owner").value=item.owner||"Me";
-  box.querySelector(".a-due").value=item.dueDate||"";
-  box.querySelector(".a-priority").value=item.priority||"Medium";
-  $("actionsReview").appendChild(box);
-}
+function showResult(r){
+  $("capture").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  $("rTitle").textContent=r.title||"Meeting saved";
+  $("rDate").textContent=r.date?fmtWhen(r.date):"";
+  $("rSummary").textContent=r.summary||"";
 
-/* ---------- save ---------- */
-async function saveAll(){
-  if(state.busy||state.saved) return;
-  const a=state.analysis;
-  const contacts=[];
-  for(let i=0;i<a.contacts.length;i++){
-    if(!$("include"+i).checked) continue;
-    const c={ref:"c"+i};
-    [...CONTACT_INPUTS,...CONTACT_AREAS].forEach(([k])=>{c[k]=$(`c${i}_${k}`).value.trim()});
-    if(!c.name){status(`Contact ${i+1} needs a name, or untick Save.`,"error");$(`c${i}_name`).focus();return}
-    const files=state.analysis.files.cards[a.contacts[i].cardNumber-1];
-    c.frontUrl=files?files.frontUrl:""; c.backUrl=files?files.backUrl:"";
-    contacts.push(c);
-  }
-  const included=new Set(contacts.map(c=>c.ref));
-  const actionItems=[...document.querySelectorAll("#actionsReview .action")].map(box=>{
-    const ref=box.querySelector(".a-contact").value;
-    const i=ref?Number(ref.slice(1)):-1;
-    return {
-      description:box.querySelector(".a-desc").value.trim(),
-      contactRef:included.has(ref)?ref:"",
-      contactName:i>=0?$(`c${i}_name`).value.trim():"",
-      owner:box.querySelector(".a-owner").value.trim(),
-      dueDate:box.querySelector(".a-due").value,
-      priority:box.querySelector(".a-priority").value
-    };
-  }).filter(x=>x.description);
+  fillList("rFollow",r.followUps||[],f=>`<li><span class="when">${f.approximate?"Around ":""}${escapeHtml(fmtWhen(f.when))}${f.past?`<span class="tag warn">time has passed</span>`:""}</span>${escapeHtml(f.title)}
+    ${f.location?`<br><span class="muted">${escapeHtml(f.location)}</span>`:""}
+    ${f.owner&&f.owner.toLowerCase()!=="me"?`<br><span class="muted">Arranged by ${escapeHtml(f.owner)}</span>`:""}
+    ${f.eventLink?`<br><a href="${escapeHtml(f.eventLink)}" target="_blank" rel="noopener">Open in Calendar</a>`:""}</li>`);
+  fillList("rContacts",r.contacts||[],c=>`<li><b>${escapeHtml(c.name||"Name not read")}</b>${c.isNew?"":`<span class="tag grey">already saved</span>`}
+    ${c.company?`<br><span class="muted">${escapeHtml(c.company)}</span>`:""}</li>`);
+  fillList("rOpp",r.opportunities||[],o=>`<li>${escapeHtml(o)}</li>`);
+  fillList("rTasks",r.otherTasks||[],t=>`<li>${escapeHtml(t.description)}${t.owner&&t.owner.toLowerCase()!=="me"?`<span class="tag grey">${escapeHtml(t.owner)}</span>`:""}</li>`);
 
-  const payload={
-    capturedBy:store.get("userName")||$("userName").value.trim(),
-    meeting:{
-      date:$("meetingDate").value||a.meetingDate,
-      title:$("rTitle").value.trim(),
-      location:$("meetingLocation").value.trim(),
-      notes:$("notes").value.trim(),
-      transcript:$("rTranscript").value.trim(),
-      summary:$("rSummary").value.trim(),
-      opportunities:$("rOpportunities").value.trim(),
-      language:a.meeting.language||"",
-      audioUrl:a.files.audioUrl||""
-    },
-    contacts,
-    actionItems
-  };
+  const footer=[];
+  if(r.research==="done") footer.push("Research is in the calendar event and the email. It was gathered by AI, so check the figures.");
+  if(r.companies&&r.companies.length) footer.push("Company notes added for "+r.companies.map(c=>c.name).join(", ")+".");
+  if(r.emailedTo) footer.push("A summary was emailed to "+r.emailedTo+".");
+  footer.push("To correct anything, edit it in the Sheet.");
+  $("rFooter").textContent=footer.join(" ");
+  if(r.sheetUrl){$("rSheet").href=r.sheetUrl;$("rSheet").classList.remove("hidden")}else $("rSheet").classList.add("hidden");
 
-  state.busy=true; $("saveAll").disabled=true;
-  try{
-    status("Saving...","info");
-    const result=await callAPI("save",payload);
-    state.saved=true;
-    $("saveAll").textContent="Saved";
-    status(result.message,"ok");
-  }catch(e){$("saveAll").disabled=false; status("Save failed: "+e.message,"error")}
-  finally{state.busy=false}
-}
+  const w=r.warnings||[];
+  $("rWarnings").classList.toggle("hidden",!w.length);
+  $("rWarnings").textContent=w.join(" ");
 
-/* ---------- reset ---------- */
-function startOver(){
-  if(state.analysis&&!state.saved&&!confirm("This meeting hasn't been saved. Start a new one anyway?")) return;
-  state.cards.forEach(c=>{["front","back"].forEach(s=>{if(c[s])URL.revokeObjectURL(c[s].url)})});
-  if(state.audio) deleteAudio();
-  state=newState();
-  ["meetingTitle","meetingLocation","notes"].forEach(id=>$(id).value="");
-  $("meetingDate").value=todayLocal();
-  renderCards();
-  $("reviewStep").classList.add("hidden");
-  $("captureStep").classList.remove("hidden");
-  clearStatus();
+  $("doneBtn").textContent="New meeting";
+  $("doneBtn").disabled=false;
+  $("barHint").textContent="Everything is saved";
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function editAgain(){
-  if(state.saved){status("This meeting is already saved. Start a new meeting instead.","error");return}
-  $("reviewStep").classList.add("hidden");
-  $("captureStep").classList.remove("hidden");
-  status("Change the photos or notes, then analyse again. The review below will be replaced.","info");
+function newMeeting(){
+  cards.forEach(c=>{URL.revokeObjectURL(c.front.url); if(c.back) URL.revokeObjectURL(c.back.url)});
+  cards=[]; deleteAudio(); submissionId="";
+  $("result").classList.add("hidden"); $("capture").classList.remove("hidden");
+  $("doneBtn").textContent="Done";
+  refresh(); window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* ---------- utils ---------- */
-function todayLocal(){ return new Date().toLocaleDateString("en-CA"); }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+/* ---------- settings ---------- */
+function openSettings(){
+  $("sUrl").value=apiUrl(); $("sKey").value=store.get("accessKey"); $("sName").value=store.get("userName");
+  $("sStatus").textContent=""; $("sStatus").className="status";
+  if(!$("settings").open) $("settings").showModal();
+}
+function saveSettings(){
+  store.set("apiUrl",$("sUrl").value.trim()); store.set("accessKey",$("sKey").value.trim()); store.set("userName",$("sName").value.trim());
+}
 
 /* ---------- wiring ---------- */
-$("cards").addEventListener("change",e=>{ if(e.target.matches("input[type=file]")) onCardFile(e.target); });
-$("cards").addEventListener("click",e=>{
-  const t=e.target;
+$("scanBtn").onclick=()=>{pendingBackFor=-1;$("cameraInput").value="";$("cameraInput").click()};
+$("galleryBtn").onclick=()=>{$("galleryInput").value="";$("galleryInput").click()};
+$("cameraInput").onchange=e=>onCamera(e.target.files[0]);
+$("galleryInput").onchange=e=>onGallery(e.target.files);
+$("tiles").onclick=e=>{
+  const t=e.target.closest("button"); if(!t) return;
   if(t.dataset.remove!==undefined){
-    const c=state.cards[Number(t.dataset.remove)];
-    ["front","back"].forEach(s=>{if(c[s])URL.revokeObjectURL(c[s].url)});
-    state.cards.splice(Number(t.dataset.remove),1); renderCards();
-  }else if(t.dataset.clear!==undefined){
-    const c=state.cards[Number(t.dataset.clear)], s=t.dataset.side;
-    if(c[s]) URL.revokeObjectURL(c[s].url);
-    c[s]=null; renderCards();
+    const c=cards.splice(+t.dataset.remove,1)[0];
+    URL.revokeObjectURL(c.front.url); if(c.back) URL.revokeObjectURL(c.back.url);
+    refresh();
+  }else if(t.dataset.back!==undefined){
+    pendingBackFor=+t.dataset.back; $("cameraInput").value=""; $("cameraInput").click();
   }
-});
-$("addCard").onclick=()=>{ if(state.cards.length<MAX_CARDS){state.cards.push({front:null,back:null});renderCards();} };
-$("record").onclick=startRecording;
-$("stop").onclick=stopRecording;
+};
+$("micBtn").onclick=toggleRecording;
 $("deleteAudio").onclick=deleteAudio;
-$("audioFile").addEventListener("change",e=>{
-  const f=e.target.files[0]; if(!f) return;
-  if(setAudio(f,f.name)) status("Audio file ready.","ok");
-});
-$("analyse").onclick=analyse;
-$("addAction").onclick=()=>addActionRow();
-$("actionsReview").addEventListener("click",e=>{ if(e.target.dataset.removeAction!==undefined) e.target.closest(".action").remove(); });
-$("saveAll").onclick=saveAll;
-$("startOver").onclick=startOver;
-$("editAgain").onclick=editAgain;
-$("saveSettings").onclick=()=>{saveSettings();status("Settings saved on this device.","ok");};
-$("testConnection").onclick=async()=>{
-  saveSettings();
-  try{status("Testing...","info");const r=await callAPI("ping",{});status(r.message+" (version "+r.version+")","ok");}
-  catch(e){status(e.message,"error")}
+$("audioFileBtn").onclick=()=>{$("audioInput").value="";$("audioInput").click()};
+$("audioInput").onchange=e=>{const f=e.target.files[0]; if(f) setAudio(f,f.name)};
+$("doneBtn").onclick=()=>{ $("result").classList.contains("hidden")?done():newMeeting(); };
+$("retryBtn").onclick=done;
+$("backBtn").onclick=()=>$("overlay").classList.add("hidden");
+$("openSettings").onclick=openSettings;
+$("sSave").onclick=()=>{saveSettings();$("settings").close();toast("Settings saved");};
+$("sTest").onclick=async()=>{
+  saveSettings(); $("sStatus").className="status"; $("sStatus").textContent="Testing...";
+  try{const r=await callAPI("ping",{}); $("sStatus").className="status ok"; $("sStatus").textContent=r.message+" (version "+r.version+")";}
+  catch(e){ $("sStatus").className="status err"; $("sStatus").textContent=e.message; }
 };
 window.addEventListener("beforeunload",e=>{
-  if(state.analysis&&!state.saved){e.preventDefault();e.returnValue="";}
+  if((cards.length||audio)&&$("result").classList.contains("hidden")){e.preventDefault();e.returnValue="";}
 });
 
-loadSettings();
-$("meetingDate").value=todayLocal();
-renderCards();
+refresh();
+if(!apiUrl()) openSettings();
 </script>
 </body>
 </html>
