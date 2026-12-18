@@ -88,6 +88,28 @@ label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
 input[type=text],input[type=url],input[type=password]{width:100%;padding:12px;border:1px solid #cfd7e2;border-radius:10px;font-size:16px;font-family:inherit}
 .status{font-size:14px;margin-top:10px;min-height:20px}
 .status.ok{color:var(--green)}.status.err{color:var(--red)}
+.item-row{display:flex;align-items:flex-start;gap:10px}
+.item-main{flex:1;min-width:0}
+.edit-btn{flex:none;background:none;border:1px solid var(--line);color:var(--blue);border-radius:999px;font-size:13px;font-weight:700;padding:5px 12px;cursor:pointer;font-family:inherit}
+.edit-form{background:#f7f9fc;border:1px solid var(--line);border-radius:14px;padding:4px 12px 12px;margin:2px 0}
+.edit-form label{margin:10px 0 4px;font-size:12px;color:var(--muted)}
+.edit-form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edit-form .actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}
+.btn-sm{border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--blue);color:#fff}
+.btn-sm:disabled{opacity:.5}
+input[type=date],input[type=time],input[type=email],input[type=tel],select,textarea{width:100%;padding:11px;border:1px solid #cfd7e2;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+.pre{white-space:pre-wrap;font-size:15px;line-height:1.5}
+.brief{background:var(--blue-soft);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.brief h3,.topic h3{font-size:13px;margin:10px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.brief h3:first-child{margin-top:0}
+.brief .title{font-weight:700;margin-bottom:6px}
+details.topic{border-top:1px solid var(--line);padding:10px 0}
+details.topic summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.topic summary::-webkit-details-marker{display:none}
+details.topic summary:after{content:"+";color:var(--blue);font-size:20px;font-weight:400}
+details.topic[open] summary:after{content:"\2013"}
+.small-note{font-size:13px;color:var(--amber);background:var(--amber-soft);border-radius:10px;padding:8px 10px;margin-bottom:12px;line-height:1.4}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -143,15 +165,10 @@ input[type=text],input[type=url],input[type=password]{width:100%;padding:12px;bo
 
   <!-- RESULT -->
   <div id="result" class="hidden">
-    <section class="panel">
-      <div class="done-head">
-        <div class="check"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-        <div><h2 id="rTitle">Saved</h2><div class="muted" id="rDate"></div></div>
-      </div>
-      <p class="muted" id="rSummary" style="margin:12px 0 0"></p>
-    </section>
+    <section class="panel" id="rMeeting"></section>
     <div class="note hidden" id="rWarnings"></div>
     <section class="panel hidden" id="rFollowWrap"><h2>On your calendar</h2><ul class="list" id="rFollow"></ul></section>
+    <section class="panel hidden" id="rResearchWrap"><h2>Research and pointers</h2><div id="rResearch"></div></section>
     <section class="panel hidden" id="rContactsWrap"><h2>Contacts</h2><ul class="list" id="rContacts"></ul></section>
     <section class="panel hidden" id="rOppWrap"><h2>Opportunities</h2><ul class="list" id="rOpp"></ul></section>
     <section class="panel hidden" id="rTasksWrap"><h2>Other to-dos</h2><ul class="list" id="rTasks"></ul></section>
@@ -217,6 +234,8 @@ const AUDIO_EXT = {m4a:"audio/mp4",mp4:"audio/mp4",aac:"audio/aac",mp3:"audio/mp
 let cards = [];          // [{front:{data,mime,url}, back:{...}|null}]
 let audio = null;        // {blob,mime,url}
 let submissionId = "";
+let R = null;            // the saved meeting, as the back end returned it
+let editing = "";        // "type:id" of the item being edited
 let pendingBackFor = -1; // card index waiting for a back photo
 let recorder = null, recChunks = [], recBytes = 0, recStart = 0, recTimer = null, wakeLock = null;
 
@@ -227,6 +246,7 @@ function toast(msg){
   document.body.appendChild(t); setTimeout(()=>t.remove(),3200);
 }
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function safeUrl(u){ return /^https:\/\//i.test(String(u||""))?String(u):""; }
 function newId(){ return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)); }
 function blobToBase64(blob){
   return new Promise((resolve,reject)=>{
@@ -409,44 +429,171 @@ async function done(){
   finally{ keepAwake(false); }
 }
 
-function fillList(id,items,render){
-  $(id+"Wrap").classList.toggle("hidden",!items.length);
-  $(id).innerHTML=items.map(render).join("");
+/* ---------- result: review and correct ---------- */
+const CHECK_SVG='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const PRIORITIES=["High","Medium","Low"];
+// [field, label, input type, half width]
+const FIELDS={
+  meeting:[["title","Title"],["date","Date","date",1],["location","Place","text",1],["summary","Summary","textarea"]],
+  contact:[["name","Name"],["designation","Job title"],["company","Company"],["mobile","Mobile","tel",1],["landline","Landline","tel",1],["email","Email","email"],["website","Website"],["address","Address","textarea"],["country","Country"]],
+  opportunity:[["product","Product","text",1],["quantity","Quantity","text",1],["priceQuoted","Price quoted","text",1],["priceAsked","Price you asked","text",1],["currency","Currency","text",1],["unit","Per (unit)","text",1],["description","Description"],["nextStep","Next step"]],
+  followup:[["title","Title"],["dueDate","Date","date",1],["dueTime","Time","time",1],["location","Place"],["owner","Arranged by","text",1],["priority","Priority","select",1],["description","Details","textarea"]],
+  action:[["description","To-do","textarea"],["owner","Who","text",1],["dueDate","Due date","date",1],["priority","Priority","select"]]
+};
+function listFor(type){
+  return type==="meeting"?[R.meeting]:type==="contact"?R.contacts:type==="opportunity"?R.opportunities:type==="followup"?R.followUps:R.otherTasks;
 }
-function showResult(r){
-  $("capture").classList.add("hidden");
-  $("result").classList.remove("hidden");
-  $("rTitle").textContent=r.title||"Meeting saved";
-  $("rDate").textContent=r.date?fmtWhen(r.date):"";
-  $("rSummary").textContent=r.summary||"";
+function findItem(type,id){ return (listFor(type)||[]).find(x=>x&&x.id===id); }
+function editBtn(type,item){ return item&&item.id?`<button class="edit-btn" data-edit="${type}" data-id="${escapeHtml(item.id)}">Edit</button>`:""; }
 
-  fillList("rFollow",r.followUps||[],f=>`<li><span class="when">${f.approximate?"Around ":""}${escapeHtml(fmtWhen(f.when))}${f.past?`<span class="tag warn">time has passed</span>`:""}</span>${escapeHtml(f.title)}
+function editForm(type,item){
+  const groups=[]; let half=[];
+  const field=([k,label,kind,isHalf])=>{
+    const v=item[k]==null?"":String(item[k]);
+    const id=`f_${k}`;
+    let input;
+    if(kind==="textarea") input=`<textarea id="${id}" name="${k}">${escapeHtml(v)}</textarea>`;
+    else if(kind==="select") input=`<select id="${id}" name="${k}">${PRIORITIES.map(p=>`<option${p===(v||"Medium")?" selected":""}>${p}</option>`).join("")}</select>`;
+    else input=`<input type="${kind||"text"}" id="${id}" name="${k}" value="${escapeHtml(v)}" autocomplete="off">`;
+    return `<div><label for="${id}">${label}</label>${input}</div>`;
+  };
+  FIELDS[type].forEach(f=>{
+    if(f[3]){ half.push(field(f)); if(half.length===2){groups.push(`<div class="two">${half.join("")}</div>`);half=[]} }
+    else{ if(half.length){groups.push(`<div class="two">${half.join("")}</div>`);half=[]} groups.push(field(f)); }
+  });
+  if(half.length) groups.push(`<div class="two">${half.join("")}<div></div></div>`);
+  return `<form class="edit-form" data-type="${type}" data-id="${escapeHtml(item.id)}">${groups.join("")}
+    <div class="actions"><button type="button" class="text-btn" data-cancel="1">Cancel</button><button type="submit" class="btn-sm">Save</button></div></form>`;
+}
+function itemHtml(type,item,body){
+  if(editing===type+":"+item.id) return `<li>${editForm(type,item)}</li>`;
+  return `<li><div class="item-row"><div class="item-main">${body}</div>${editBtn(type,item)}</div></li>`;
+}
+function fillList(id,type,items,render){
+  $(id+"Wrap").classList.toggle("hidden",!items.length);
+  $(id).innerHTML=items.map(it=>itemHtml(type,it,render(it))).join("");
+}
+function oppLine(o){
+  if(o.line) return o.line;
+  const unit=o.unit?"/"+o.unit:"", cur=o.currency?" "+o.currency:"";
+  return [o.product||o.description,o.quantity?o.quantity+(o.unit?" "+o.unit:""):"",o.priceQuoted?"quoted "+o.priceQuoted+cur+unit:"",o.priceAsked?"you asked "+o.priceAsked+cur+unit:""].filter(Boolean).join(", ");
+}
+
+function renderMeeting(){
+  const m=R.meeting||{id:R.meetingId,title:R.title,date:R.date,summary:R.summary};
+  if(editing==="meeting:"+m.id){ $("rMeeting").innerHTML=editForm("meeting",m); return; }
+  $("rMeeting").innerHTML=`<div class="done-head"><div class="check">${CHECK_SVG}</div>
+    <div class="item-main"><h2>${escapeHtml(m.title||"Meeting saved")}</h2><div class="muted">${escapeHtml(m.date?fmtWhen(m.date):"")}${m.location?" · "+escapeHtml(m.location):""}</div></div>${editBtn("meeting",m)}</div>
+    <p class="muted" style="margin:12px 0 0">${escapeHtml(m.summary||"")}</p>`;
+}
+function renderLists(){
+  fillList("rFollow","followup",R.followUps||[],f=>`<span class="when">${f.approximate?"Around ":""}${escapeHtml(fmtWhen(f.when))}${f.past?`<span class="tag warn">time has passed</span>`:""}</span>${escapeHtml(f.title)}
     ${f.location?`<br><span class="muted">${escapeHtml(f.location)}</span>`:""}
     ${f.owner&&f.owner.toLowerCase()!=="me"?`<br><span class="muted">Arranged by ${escapeHtml(f.owner)}</span>`:""}
-    ${f.eventLink?`<br><a href="${escapeHtml(f.eventLink)}" target="_blank" rel="noopener">Open in Calendar</a>`:""}</li>`);
-  fillList("rContacts",r.contacts||[],c=>`<li><b>${escapeHtml(c.name||"Name not read")}</b>${c.isNew?"":`<span class="tag grey">already saved</span>`}
-    ${c.company?`<br><span class="muted">${escapeHtml(c.company)}</span>`:""}</li>`);
-  fillList("rOpp",r.opportunities||[],o=>`<li>${escapeHtml(o)}</li>`);
-  fillList("rTasks",r.otherTasks||[],t=>`<li>${escapeHtml(t.description)}${t.owner&&t.owner.toLowerCase()!=="me"?`<span class="tag grey">${escapeHtml(t.owner)}</span>`:""}</li>`);
-
-  const footer=[];
-  if(r.research==="done") footer.push("Research is in the calendar event and the email. It was gathered by AI, so check the figures.");
-  if(r.companies&&r.companies.length) footer.push("Company notes added for "+r.companies.map(c=>c.name).join(", ")+".");
-  if(r.emailedTo) footer.push("A summary was emailed to "+r.emailedTo+".");
-  footer.push("To correct anything, edit it in the Sheet.");
+    ${safeUrl(f.eventLink)?`<br><a href="${escapeHtml(safeUrl(f.eventLink))}" target="_blank" rel="noopener">Open in Calendar</a>`:""}`);
+  fillList("rContacts","contact",R.contacts||[],c=>`<b>${escapeHtml(c.name||"Name not read")}</b>${c.isNew===false?`<span class="tag grey">already saved</span>`:""}
+    ${c.designation||c.company?`<br><span class="muted">${escapeHtml([c.designation,c.company].filter(Boolean).join(", "))}</span>`:""}
+    ${c.mobile||c.email?`<br><span class="muted">${escapeHtml([c.mobile,c.email].filter(Boolean).join(" · "))}</span>`:""}`);
+  fillList("rOpp","opportunity",R.opportunities||[],o=>escapeHtml(oppLine(o))+(o.nextStep?`<br><span class="muted">Next: ${escapeHtml(o.nextStep)}</span>`:""));
+  fillList("rTasks","action",R.otherTasks||[],t=>`${escapeHtml(t.description)}${t.owner&&t.owner.toLowerCase()!=="me"?`<span class="tag grey">${escapeHtml(t.owner)}</span>`:""}${t.dueDate?`<br><span class="muted">By ${escapeHtml(fmtWhen(t.dueDate))}</span>`:""}`);
+}
+function renderResearch(){
+  const r=R.research&&typeof R.research==="object"?R.research:{status:R.research||"none"};
+  const wrap=$("rResearchWrap"), box=$("rResearch");
+  if(r.status==="none"||!r.status){ wrap.classList.add("hidden"); return; }
+  wrap.classList.remove("hidden");
+  if(r.status==="failed"){
+    box.innerHTML=`<p class="muted" style="margin:0 0 12px">The research didn't finish this time${r.error?` (${escapeHtml(r.error.slice(0,140))})`:""}. Everything else is saved. You can try again now or later.</p>
+      <button class="big-btn light" id="rerunBtn">Try research again</button>`;
+    return;
+  }
+  const b=r.briefing||{};
+  const block=(label,text)=>text?`<h3>${label}</h3><div class="pre">${escapeHtml(text)}</div>`:"";
+  let html=`<div class="small-note">Gathered by AI with Google Search. Check the figures before relying on them.</div>`;
+  if(b.pointers||b.suggestions||b.ideas){
+    html+=`<div class="brief"><div class="title">Briefing for your next conversation</div>${block("Key points",b.pointers)}${block("Talking points and negotiation",b.suggestions)}${block("Ideas",b.ideas)}</div>`;
+  }
+  (r.items||[]).forEach(it=>{
+    html+=`<details class="topic"><summary><span>${escapeHtml(it.title)}${it.kind==="suggested"?`<span class="tag grey">AI suggested</span>`:""}</span></summary>
+      ${block("Findings",it.findings)}${block("How to use it",it.suggestions)}${block("Ideas",it.ideas)}</details>`;
+  });
+  const src=(r.sources||[]).filter(s=>safeUrl(s.url));
+  if(src.length){
+    html+=`<details class="topic"><summary><span>Sources (${src.length})</span></summary><ul class="list">${src.map(s=>`<li><a href="${escapeHtml(safeUrl(s.url))}" target="_blank" rel="noopener">${escapeHtml(s.title||s.url)}</a></li>`).join("")}</ul></details>`;
+  }
+  if(!(r.items||[]).length&&!(b.pointers||b.suggestions||b.ideas)) html+=`<p class="muted">Nothing useful was found.</p>`;
+  box.innerHTML=html;
+}
+function renderFooter(){
+  const footer=["Tap Edit to correct anything. Changes go straight to the Sheet, and to your calendar for follow-ups."];
+  if(R.companies&&R.companies.length) footer.push("Company notes added for "+R.companies.map(c=>c.name).join(", ")+".");
+  if(R.emailedTo) footer.push("A summary was emailed to "+R.emailedTo+".");
   $("rFooter").textContent=footer.join(" ");
-  if(r.sheetUrl){$("rSheet").href=r.sheetUrl;$("rSheet").classList.remove("hidden")}else $("rSheet").classList.add("hidden");
+  const sheet=safeUrl(R.sheetUrl);
+  if(sheet){$("rSheet").href=sheet;$("rSheet").classList.remove("hidden")}else $("rSheet").classList.add("hidden");
+}
+function renderWarnings(list){
+  $("rWarnings").classList.toggle("hidden",!list.length);
+  $("rWarnings").textContent=list.join(" ");
+}
+function renderAll(){ renderMeeting(); renderLists(); renderResearch(); renderFooter(); }
 
-  const w=r.warnings||[];
-  $("rWarnings").classList.toggle("hidden",!w.length);
-  $("rWarnings").textContent=w.join(" ");
-
+function showResult(r){
+  R=r; editing="";
+  if(!R.meeting) R.meeting={id:R.meetingId,title:R.title,date:R.date,summary:R.summary};
+  $("capture").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  renderAll();
+  renderWarnings(R.warnings||[]);
   $("doneBtn").textContent="New meeting";
   $("doneBtn").disabled=false;
   $("barHint").textContent="Everything is saved";
   window.scrollTo({top:0,behavior:"smooth"});
 }
+
+function startEdit(type,id){
+  if(editing&&editing!==type+":"+id&&!confirm("Discard the changes you haven't saved?")) return;
+  editing=type+":"+id; renderMeeting(); renderLists();
+  const form=document.querySelector(`.edit-form[data-type="${type}"]`);
+  if(form){ form.scrollIntoView({behavior:"smooth",block:"center"}); const f=form.querySelector("input,textarea"); if(f) f.focus({preventScroll:true}); }
+}
+function cancelEdit(){ editing=""; renderMeeting(); renderLists(); }
+async function saveEdit(form){
+  const type=form.dataset.type, id=form.dataset.id, item=findItem(type,id);
+  if(!item) return cancelEdit();
+  const fields={};
+  FIELDS[type].forEach(([k])=>{ const el=form.elements[k]; if(el&&String(el.value).trim()!==String(item[k]==null?"":item[k])) fields[k]=el.value.trim(); });
+  if(!Object.keys(fields).length) return cancelEdit();
+  const btn=form.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Saving...";
+  try{
+    const res=await callAPI("update",{type,id,fields});
+    const list=listFor(type), i=list.findIndex(x=>x&&x.id===id);
+    const merged=Object.assign({},item,res.record);
+    if(type==="followup"&&("dueDate" in fields||"dueTime" in fields)) merged.approximate=false;
+    if(type==="contact") merged.isNew=item.isNew;
+    if(type==="meeting") R.meeting=merged; else if(i>=0) list[i]=merged;
+    editing=""; renderMeeting(); renderLists();
+    toast(res.calendar==="updated"?"Saved. Your calendar is updated too.":"Saved to the Sheet");
+    if(res.warnings&&res.warnings.length) renderWarnings(res.warnings);
+  }catch(e){
+    btn.disabled=false; btn.textContent="Save"; toast(e.message);
+  }
+}
+async function rerunResearch(btn){
+  btn.disabled=true; btn.textContent="Researching... this can take a minute";
+  keepAwake(true);
+  try{
+    const res=await callAPI("research",{meetingId:R.meeting.id||R.meetingId});
+    R.research=res.research; renderResearch();
+    if(res.research.status==="done"){ R.warnings=(R.warnings||[]).filter(w=>!/research/i.test(w)); renderWarnings(R.warnings.concat(res.warnings||[])); }
+    toast(res.research.status==="done"?"Research added"+(res.emailedTo?" and emailed to you":""):"The research didn't finish. Try again later.");
+  }catch(e){ btn.disabled=false; btn.textContent="Try research again"; toast(e.message); }
+  finally{ keepAwake(false); }
+}
+
 function newMeeting(){
+  if(editing&&!confirm("Discard the changes you haven't saved?")) return;
+  R=null; editing="";
   cards.forEach(c=>{URL.revokeObjectURL(c.front.url); if(c.back) URL.revokeObjectURL(c.back.url)});
   cards=[]; deleteAudio(); submissionId="";
   $("result").classList.add("hidden"); $("capture").classList.remove("hidden");
@@ -487,6 +634,13 @@ $("doneBtn").onclick=()=>{ $("result").classList.contains("hidden")?done():newMe
 $("retryBtn").onclick=done;
 $("backBtn").onclick=()=>$("overlay").classList.add("hidden");
 $("openSettings").onclick=openSettings;
+$("result").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.edit){ startEdit(b.dataset.edit,b.dataset.id); }
+  else if(b.dataset.cancel){ cancelEdit(); }
+  else if(b.id==="rerunBtn"){ rerunResearch(b); }
+});
+$("result").addEventListener("submit",e=>{ e.preventDefault(); saveEdit(e.target); });
 $("sSave").onclick=()=>{saveSettings();$("settings").close();toast("Settings saved");};
 $("sTest").onclick=async()=>{
   saveSettings(); $("sStatus").className="status"; $("sStatus").textContent="Testing...";
