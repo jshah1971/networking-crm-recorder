@@ -110,6 +110,13 @@ textarea{min-height:84px;resize:vertical;line-height:1.4}
 .brief h3,.topic h3{font-size:13px;margin:10px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .brief h3:first-child{margin-top:0}
 .brief .title{font-weight:700;margin-bottom:6px}
+.hl{background:#fff4cc;border:1px solid #f0d77a;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.hl .title{font-weight:800;font-size:17px;margin-bottom:2px;color:#1f3a5f}
+.hl h3{font-size:13px;margin:12px 0 4px;color:#1f3a5f;text-transform:uppercase;letter-spacing:.5px}
+.hl .insight li{font-weight:700}
+.verdict{font-weight:800}
+.verdict.good{color:#15803d}.verdict.bad{color:#b91c1c}.verdict.mid{color:#b45309}
+.todo-list li{margin:4px 0;line-height:1.4}
 .list.pts{list-style:disc;padding-left:20px}
 .list.pts li{margin:3px 0;line-height:1.4}
 details.topic{border-top:1px solid var(--line);padding:10px 0}
@@ -182,7 +189,7 @@ details.topic[open] summary:after{content:"\2013"}
     <section class="panel" id="rMeeting"></section>
     <div class="note hidden" id="rWarnings"></div>
     <section class="panel hidden" id="rFollowWrap"><h2>On your calendar</h2><ul class="list" id="rFollow"></ul></section>
-    <section class="panel hidden" id="rResearchWrap"><h2>Research and pointers</h2><div id="rResearch"></div></section>
+    <section class="panel hidden" id="rResearchWrap"><h2>AI analysis</h2><div id="rResearch"></div></section>
     <section class="panel hidden" id="rContactsWrap"><h2>Contacts</h2><ul class="list" id="rContacts"></ul></section>
     <section class="panel hidden" id="rOppWrap"><h2>Opportunities</h2><ul class="list" id="rOpp"></ul></section>
     <section class="panel hidden" id="rTasksWrap"><h2>Other to-dos</h2><ul class="list" id="rTasks"></ul></section>
@@ -528,8 +535,18 @@ function renderResearch(){
   const b=r.briefing||{};
   if(!strategy.length) strategy=[["Key points",b.pointers],["Negotiation angles",b.suggestions],["Business ideas",b.ideas]].filter(x=>pts(x[1]).length).map(x=>({title:x[0],points:x[1]}));
   let html="";
-  if(strategy.length){
-    html+=`<div class="brief"><div class="title">How to handle this relationship</div><div class="small-note" style="margin:0 0 4px">AI analysis of your conversation</div>${strategy.map(s=>list(s.title,s.points)).join("")}</div>`;
+  const vClass=x=>/good deal|below the market|attractive/i.test(x)?"good":(/expensive|above the market|overpriced/i.test(x)?"bad":"mid");
+  const hlList=(label,v,cls)=>{const p=pts(v);return p.length?`<h3>${escapeHtml(label)}</h3><ul class="list pts ${cls||""}">${p.map(x=>/^verdict\s*:/i.test(x)?`<li class="verdict ${vClass(x)}">${escapeHtml(x)}</li>`:`<li>${escapeHtml(x)}</li>`).join("")}</ul>`:""};
+  const top=strategy.filter(s=>s.highlight), more=strategy.filter(s=>!s.highlight);
+  if(top.length){
+    html+=`<div class="hl"><div class="title">The essentials</div><div class="muted" style="font-size:13px">AI analysis of your conversation</div>${top.map(s=>hlList(s.title,s.points,s.key==="keyInsight"?"insight":"")).join("")}</div>`;
+  }
+  const todos=(r.todos||[]).filter(t=>t&&t.task);
+  if(todos.length){
+    html+=`<div class="brief"><div class="title">Prep to-dos</div><div class="muted" style="font-size:13px;margin-bottom:4px">Added to Action Items in the Sheet</div><ul class="list pts todo-list">${todos.map(t=>`<li>${escapeHtml(t.task)}${t.priority==="High"?`<span class="tag">High</span>`:""}</li>`).join("")}</ul></div>`;
+  }
+  if(more.length){
+    html+=`<details class="topic"${top.length?"":" open"}><summary><span>More analysis</span></summary>${more.map(s=>list(s.title,s.points)).join("")}</details>`;
   }
   const items=r.items||[];
   if(items.length){
