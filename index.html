@@ -163,6 +163,7 @@ details.topic[open] summary:after{content:"\2013"}
       <h2>Sign in to start</h2>
       <p class="muted">Use your own Google account. Your cards, notes and follow-ups go to your own Google Sheet, your own calendar and your own email. Nobody else sees them.</p>
       <button class="big-btn primary" id="signInBtn">Sign in with Google</button>
+      <div class="center"><button class="text-btn" id="otherAcctBtn">Use a different Google account</button></div>
       <div class="status" id="gateStatus"></div>
       <p class="fine">Google may say it hasn't verified this app. That's expected for a small private app: tap Advanced, then continue, and allow every permission so the app can file your meetings.</p>
     </section>
@@ -512,7 +513,8 @@ function ensureToken(){
       if(err&&err.type==="popup_failed_to_open") e.code="popup";
       reject(e);
     };
-    tokenClient.requestAccessToken({prompt:"",login_hint:store.get("email")||undefined});
+    tokenClient.requestAccessToken(pickAccount?{prompt:"select_account"}:{prompt:"",login_hint:store.get("email")||undefined});
+    pickAccount=false;
   });
   return tokenWait;
 }
@@ -527,7 +529,7 @@ function startOneTap(){
     if(!google.accounts.id) return;
     if(!oneTapReady){
       google.accounts.id.initialize({
-        client_id:GOOGLE_CLIENT_ID, callback:onOneTap, auto_select:true, cancel_on_tap_outside:false,
+        client_id:GOOGLE_CLIENT_ID, callback:onOneTap, auto_select:false, cancel_on_tap_outside:false,
         context:"signin", itp_support:true, use_fedcm_for_prompt:true
       });
       oneTapReady=true;
@@ -947,6 +949,13 @@ $("sLinkBtn").onclick=e=>{ const v=$("sLink").value.trim(); if(!v){ $("sStatus")
 $("sNewBtn").onclick=e=>{ if(confirm("Create a new, empty CRM Sheet and use it from now on? Your current Sheet stays in your Drive.")) settingsAction(e.currentTarget,"createSheet",{force:true},"Creating your new Sheet..."); };
 $("sSignOut").onclick=signOut;
 $("signInBtn").onclick=signIn;
+var pickAccount=false;   // "Use a different Google account": show Google's account list
+$("otherAcctBtn").onclick=()=>{
+  pickAccount=true; store.set("email",""); store.set("name","");
+  try{ sessionStorage.removeItem("crm.token"); }catch(e){}
+  try{ if(oneTapReady) google.accounts.id.disableAutoSelect(); }catch(e){}
+  stopOneTap(); signIn();
+};
 $("createSheetBtn").onclick=e=>{ const b=e.currentTarget; b.disabled=true; chooseSheet("createSheet",{},$("sheetStatus")).finally(()=>b.disabled=false); };
 $("haveSheetBtn").onclick=()=>{ $("linkBox").classList.toggle("hidden"); $("linkUrl").focus(); };
 $("linkSheetBtn").onclick=e=>{ const v=$("linkUrl").value.trim(); if(!v){ $("sheetStatus").className="status err"; $("sheetStatus").textContent="Paste the link of your Sheet first."; return; } const b=e.currentTarget; b.disabled=true; chooseSheet("linkSheet",{url:v},$("sheetStatus")).finally(()=>b.disabled=false); };
