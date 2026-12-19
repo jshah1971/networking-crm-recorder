@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0f1d30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Networking CRM</title>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <style>
 :root{
   --ink:#14202f;--muted:#66758a;--line:#e3e8ef;--bg:#f3f5f9;--card:#fff;
@@ -124,6 +125,11 @@ details.topic summary{font-weight:700;cursor:pointer;list-style:none;display:fle
 details.topic summary::-webkit-details-marker{display:none}
 details.topic summary:after{content:"+";color:var(--blue);font-size:20px;font-weight:400}
 details.topic[open] summary:after{content:"\2013"}
+.gate h2{margin-top:0}
+.gate .fine{font-size:13px;color:var(--muted);line-height:1.45;margin:12px 0 0}
+.who{font-size:13px;opacity:.75;margin-top:2px;word-break:break-all}
+.dlg .group{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.dlg a.text-btn{display:inline-block;text-decoration:none}
 .small-note{font-size:13px;color:var(--amber);background:var(--amber-soft);border-radius:10px;padding:8px 10px;margin-bottom:12px;line-height:1.4}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
 </style>
@@ -135,6 +141,7 @@ details.topic[open] summary:after{content:"\2013"}
     <div>
       <h1>Networking CRM</h1>
       <p>Snap the card. Talk about the meeting. That's it.</p>
+      <div class="who hidden" id="whoLine"></div>
     </div>
     <button class="icon-btn" id="openSettings" aria-label="Settings">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -150,8 +157,32 @@ details.topic[open] summary:after{content:"\2013"}
 
 <main class="wrap">
 
+  <!-- SIGN IN AND CHOOSE YOUR SHEET -->
+  <div id="gate" class="gate">
+    <section class="panel" id="gateSignIn">
+      <h2>Sign in to start</h2>
+      <p class="muted">Use your own Google account. Your cards, notes and follow-ups go to your own Google Sheet, your own calendar and your own email. Nobody else sees them.</p>
+      <button class="big-btn primary" id="signInBtn">Sign in with Google</button>
+      <div class="status" id="gateStatus"></div>
+      <p class="fine">Google may say it hasn't verified this app. That's expected for a small private app: tap Advanced, then continue, and allow every permission so the app can file your meetings.</p>
+    </section>
+    <section class="panel hidden" id="gateSheet">
+      <h2>Set up your CRM Sheet</h2>
+      <p class="muted" id="gateHello"></p>
+      <button class="big-btn primary" id="createSheetBtn">Create my CRM Sheet</button>
+      <div class="center"><button class="text-btn" id="haveSheetBtn">I already have a CRM Sheet</button></div>
+      <div class="hidden" id="linkBox">
+        <label for="linkUrl">Link to your Google Sheet</label>
+        <input type="url" id="linkUrl" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off">
+        <button class="big-btn light" id="linkSheetBtn" style="margin-top:10px">Use this Sheet</button>
+        <p class="fine">The app adds any missing tabs. It never deletes or moves what's already there.</p>
+      </div>
+      <div class="status" id="sheetStatus"></div>
+    </section>
+  </div>
+
   <!-- CAPTURE -->
-  <div id="capture">
+  <div id="capture" class="hidden">
     <section class="panel">
       <h2>Business cards</h2>
       <button class="big-btn primary" id="scanBtn">
@@ -200,7 +231,7 @@ details.topic[open] summary:after{content:"\2013"}
   </div>
 </main>
 
-<div class="bar" id="bar">
+<div class="bar hidden" id="bar">
   <div class="wrap">
     <button class="big-btn primary" id="doneBtn" disabled>Done</button>
     <div class="muted" id="barHint">Add a card or a voice note</div>
@@ -218,26 +249,61 @@ details.topic[open] summary:after{content:"\2013"}
 <dialog id="settings">
   <form method="dialog" class="dlg" id="settingsForm">
     <h3>Settings</h3>
-    <p class="muted" style="margin:0">Only needed once on each device.</p>
-    <label for="sUrl">Back-end URL</label>
-    <input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
-    <label for="sKey">Access key</label>
-    <input type="password" id="sKey" autocomplete="off" placeholder="Only if you set APP_KEY">
-    <label for="sName">Your name (optional)</label>
-    <input type="text" id="sName" autocomplete="name" placeholder="Saved as Captured By">
+    <p class="muted" style="margin:0" id="sAccount"></p>
+    <a class="text-btn" id="sSheet" target="_blank" rel="noopener">Open my CRM Sheet</a>
+
+    <div class="group">
+      <label>Morning email</label>
+      <p class="muted" style="margin:0" id="sRemText"></p>
+      <a class="text-btn" id="sRemLink" target="_blank" rel="noopener">Turn on morning email</a>
+    </div>
+
+    <div class="group">
+      <label for="sName">Your name (optional)</label>
+      <input type="text" id="sName" autocomplete="name" placeholder="Saved as Captured By">
+    </div>
+
+    <div class="group">
+      <label>Tidy up</label>
+      <button type="button" class="text-btn" id="sRerun">Re-run failed research</button><br>
+      <button type="button" class="text-btn" id="sRepair">Tidy research and fill Companies (no AI cost)</button>
+    </div>
+
+    <div class="group">
+      <label for="sLink">Use a different Sheet</label>
+      <input type="url" id="sLink" placeholder="Paste a Google Sheet link" autocomplete="off">
+      <div class="row">
+        <button type="button" class="text-btn" id="sLinkBtn">Use this Sheet</button>
+        <button type="button" class="text-btn" id="sNewBtn">Create a new Sheet</button>
+      </div>
+    </div>
+
     <div class="status" id="sStatus"></div>
     <div class="row" style="margin-top:8px">
-      <button type="button" class="text-btn" id="sTest">Test connection</button>
-      <button type="button" class="big-btn primary" id="sSave" style="width:auto;padding:12px 22px">Save</button>
+      <button type="button" class="text-btn" id="sSignOut">Sign out</button>
+      <button type="button" class="big-btn primary" id="sSave" style="width:auto;padding:12px 22px">Close</button>
     </div>
   </form>
 </dialog>
 
 <script>
 /* ==================== CONFIG ==================== */
-// Paste your Apps Script web app URL (ending in /exec) between the quotes.
-// Then nobody needs to open Settings. A proxy URL (such as a Cloudflare Worker) also works here.
-const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyCLEpaHPLmAieDE3ETWX4bkF6sd8799TaIsAGxu5hwbi5CealOVHHs2eJFJLKP2D6TyA/exec';
+// 1. Your OAuth client ID from Google Cloud (Credentials > OAuth client ID, type Web application).
+const GOOGLE_CLIENT_ID = 'PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
+// 2. The Deployment ID of your Apps Script deployment (Deploy > Manage deployments).
+const DEPLOYMENT_ID = 'PASTE_YOUR_DEPLOYMENT_ID';
+// Optional: the web app link for the morning email. Left blank, it is worked out from DEPLOYMENT_ID.
+const REMINDERS_URL = '';
+// Must match "oauthScopes" in appsscript.json exactly, or Google refuses the call.
+const SCOPES = [
+  'https://www.googleapis.com/auth/spreadsheets',
+  'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/calendar',
+  'https://www.googleapis.com/auth/script.send_mail',
+  'https://www.googleapis.com/auth/script.external_request',
+  'https://www.googleapis.com/auth/script.scriptapp',
+  'https://www.googleapis.com/auth/userinfo.email'
+];
 
 const MAX_IMAGE_SIDE = 1600;   // longest side of a photo after shrinking, in pixels
 const JPEG_QUALITY = 0.82;
@@ -259,9 +325,10 @@ let R = null;            // the saved meeting, as the back end returned it
 let editing = "";        // "type:id" of the item being edited
 let pendingBackFor = -1; // card index waiting for a back photo
 let recorder = null, recChunks = [], recBytes = 0, recStart = 0, recTimer = null, wakeLock = null;
+let account = null;      // {email, sheet:{id,url,name}, needsSheet, remindersOn, ...} from the back end
+let tokenClient = null, tokenWait = null, oneTapReady = false, oneTapShown = false;
 
 /* ---------- helpers ---------- */
-function apiUrl(){ return (store.get("apiUrl")||DEFAULT_API_URL).trim(); }
 function toast(msg){
   const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
   document.body.appendChild(t); setTimeout(()=>t.remove(),3200);
@@ -405,19 +472,163 @@ function deleteAudio(){
   refresh();
 }
 
-/* ---------- API ---------- */
+/* ---------- Google sign-in ---------- */
+function configured(){ return !/PASTE_/.test(GOOGLE_CLIENT_ID+DEPLOYMENT_ID); }
+function remindersUrl(){ return REMINDERS_URL||("https://script.google.com/macros/s/"+DEPLOYMENT_ID+"/exec"); }
+function savedToken(){
+  try{ const t=JSON.parse(sessionStorage.getItem("crm.token")||"null"); return t&&t.exp-Date.now()>6*60*1000?t.value:""; }catch(e){ return ""; }
+}
+function forgetToken(){ try{sessionStorage.removeItem("crm.token")}catch(e){} }
+function gisReady(){
+  return new Promise((resolve,reject)=>{
+    const started=Date.now();
+    (function wait(){
+      if(window.google&&google.accounts&&google.accounts.oauth2) return resolve();
+      if(Date.now()-started>15000) return reject(Error("Google sign-in didn't load. Check your connection and reload the page."));
+      setTimeout(wait,100);
+    })();
+  });
+}
+// Returns a valid access token. If one is needed, Google's sign-in window opens, so call this straight from a tap.
+function ensureToken(){
+  const t=savedToken();
+  if(t) return Promise.resolve(t);
+  if(tokenWait) return tokenWait;
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)) return gisReady().then(()=>Promise.reject(Error("Google sign-in is ready now. Tap the button again.")));
+  if(!tokenClient){
+    tokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPES.join(" "),callback:()=>{}});
+  }
+  tokenWait=new Promise((resolve,reject)=>{
+    tokenClient.callback=resp=>{
+      tokenWait=null;
+      if(!resp||resp.error) return reject(Error(resp&&resp.error==="access_denied"?"Sign-in was cancelled.":"Google sign-in didn't finish ("+((resp&&(resp.error_description||resp.error))||"no answer")+")."));
+      if(!google.accounts.oauth2.hasGrantedAllScopes(resp,...SCOPES)) return reject(Error("Please sign in again and tick every permission. The app needs them all to file your meetings in your own Sheet and calendar."));
+      try{ sessionStorage.setItem("crm.token",JSON.stringify({value:resp.access_token,exp:Date.now()+(+resp.expires_in||3600)*1000})); }catch(e){}
+      resolve(resp.access_token);
+    };
+    tokenClient.error_callback=err=>{
+      tokenWait=null;
+      const e=Error(err&&err.type==="popup_closed"?"Sign-in was closed before it finished.":"Google sign-in couldn't open. Allow pop-ups for this page and try again.");
+      if(err&&err.type==="popup_failed_to_open") e.code="popup";
+      reject(e);
+    };
+    tokenClient.requestAccessToken({prompt:"",login_hint:store.get("email")||undefined});
+  });
+  return tokenWait;
+}
+
+/* ---------- Google One Tap: "Continue as ..." without pressing the button ---------- */
+// One Tap only says who the person is. The app still needs Google's permission window for its access
+// token, so after One Tap it opens that window straight away. If the browser blocks it (it wasn't a tap
+// on this page), the big button turns into "Continue as <name>" and one tap finishes.
+function startOneTap(){
+  if(!configured()) return;
+  gisReady().then(()=>{
+    if(!google.accounts.id) return;
+    if(!oneTapReady){
+      google.accounts.id.initialize({
+        client_id:GOOGLE_CLIENT_ID, callback:onOneTap, auto_select:true, cancel_on_tap_outside:false,
+        context:"signin", itp_support:true, use_fedcm_for_prompt:true
+      });
+      oneTapReady=true;
+    }
+    // Once per visit, so a blocked permission window can't bring the prompt back in a loop
+    if(!oneTapShown&&!$("gateSignIn").classList.contains("hidden")&&!account){ oneTapShown=true; google.accounts.id.prompt(); }
+  }).catch(()=>{});
+}
+function stopOneTap(){ try{ if(oneTapReady) google.accounts.id.cancel(); }catch(e){} }
+function jwtPayload(jwt){
+  try{
+    const b=String(jwt).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    return JSON.parse(decodeURIComponent(atob(b).split("").map(c=>"%"+("00"+c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+  }catch(e){ return null; }
+}
+function onOneTap(resp){
+  // Used only for the name on the button and to skip Google's account list. The access token decides access.
+  const p=jwtPayload(resp&&resp.credential);
+  if(p&&p.email){ store.set("email",p.email); store.set("name",p.given_name||p.name||""); }
+  signIn();
+}
+function signInLabel(){
+  const who=store.get("name")||store.get("email");
+  return who?"Continue as "+who:"Sign in with Google";
+}
+
+/* ---------- API: runs api() in Code.gs as the signed-in person ---------- */
 async function callAPI(action,payload){
-  const url=apiUrl();
-  if(!url){ openSettings(); throw Error("Add the back-end URL in Settings first."); }
+  if(!configured()) throw Error("The app isn't set up yet: add GOOGLE_CLIENT_ID and DEPLOYMENT_ID to index.html.");
+  const token=await ensureToken();
   let response;
   try{
-    response=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({action,key:store.get("accessKey"),payload})});
-  }catch(e){ throw Error("Couldn't reach the back end. Check your connection, then try again."); }
-  const raw=await response.text();
-  let data; try{data=JSON.parse(raw)}catch(e){throw Error("Unexpected reply from the back end. Check the URL in Settings.")}
-  if(!response.ok||!data.success) throw Error(data.error||"The request failed.");
-  return data.result;
+    response=await fetch("https://script.googleapis.com/v1/scripts/"+encodeURIComponent(DEPLOYMENT_ID)+":run",{
+      method:"POST",
+      headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify({function:"api",parameters:[action,payload||{}],devMode:false})
+    });
+  }catch(e){ throw Error("Couldn't reach Google. Check your connection, then try again."); }
+  let data={}; try{ data=await response.json(); }catch(e){}
+  if(response.status===401){ forgetToken(); throw Error("Your Google sign-in ran out. Tap the button again to continue."); }
+  if(!response.ok){
+    const m=(data.error&&data.error.message)||("error "+response.status);
+    if(response.status===404) throw Error("The app can't find its script. Check DEPLOYMENT_ID in index.html. ("+m+")");
+    throw Error("Google refused the request: "+m);
+  }
+  if(data.error){
+    const d=(data.error.details||[])[0]||{};
+    throw Error(d.errorMessage||data.error.message||"The script stopped with an error.");
+  }
+  const r=data.response&&data.response.result;
+  if(!r) throw Error("Unexpected reply from the script.");
+  if(!r.success) throw Error(r.error||"The request failed.");
+  return r.result;
+}
+
+/* ---------- account and Sheet ---------- */
+function showGate(step,msg){
+  $("gate").classList.remove("hidden");
+  $("capture").classList.add("hidden"); $("result").classList.add("hidden");
+  $("bar").classList.add("hidden"); $("segWrap").classList.add("hidden");
+  $("gateSignIn").classList.toggle("hidden",step!=="signin");
+  $("gateSheet").classList.toggle("hidden",step!=="sheet");
+  $("signInBtn").textContent=signInLabel();
+  if(step==="signin"){
+    $("gateStatus").className="status"+(msg?" err":""); $("gateStatus").textContent=msg||"";
+    if(!msg) startOneTap();
+  }else stopOneTap();
+  if(step==="sheet"){
+    $("gateHello").textContent="Signed in as "+account.email+". Create a new Sheet for your contacts, or use one you already have."+
+      (account.sheet&&account.sheet.error?" "+account.sheet.error:"");
+    $("sheetStatus").className="status"+(msg?" err":""); $("sheetStatus").textContent=msg||"";
+  }
+}
+function setAccount(a){
+  account=a; store.set("email",a.email); stopOneTap();
+  $("whoLine").textContent=a.email; $("whoLine").classList.remove("hidden");
+  if(a.needsSheet) return showGate("sheet");
+  $("gate").classList.add("hidden"); $("bar").classList.remove("hidden");
+  if(R) $("segWrap").classList.remove("hidden");
+  showView(R&&!$("result").classList.contains("hidden")?"meeting":"scan");
+}
+async function signIn(){
+  if(!configured()) return showGate("signin","The app isn't set up yet: add GOOGLE_CLIENT_ID and DEPLOYMENT_ID to index.html.");
+  const btn=$("signInBtn"); btn.disabled=true; $("gateStatus").className="status"; $("gateStatus").textContent="Signing in...";
+  try{ setAccount(await callAPI("init",{})); }
+  catch(e){
+    if(e.code==="popup"){   // after One Tap the browser may block Google's window: one tap on the button finishes
+      showGate("signin"); stopOneTap();
+      $("gateStatus").className="status"; $("gateStatus").textContent="Tap the button to finish signing in.";
+    }else showGate("signin",e.message);
+  }
+  finally{ btn.disabled=false; }
+}
+async function chooseSheet(action,payload,statusEl){
+  statusEl.className="status"; statusEl.textContent=action==="createSheet"?"Creating your Sheet with all its tabs...":"Checking the Sheet and adding any missing tabs...";
+  try{
+    const a=await callAPI(action,payload);
+    statusEl.className="status ok"; statusEl.textContent="Your Sheet is ready: "+(a.sheet&&a.sheet.name||"");
+    setAccount(a); fillSettings();
+    toast("Your CRM Sheet is ready");
+  }catch(e){ statusEl.className="status err"; statusEl.textContent=e.message; }
 }
 
 /* ---------- done ---------- */
@@ -432,13 +643,16 @@ function showOverlay(mode,msg){
 }
 async function done(){
   if($("doneBtn").disabled) return;
-  if(!apiUrl()){openSettings();return}
+  if(!account){ showGate("signin"); return; }
+  const signedIn=ensureToken();   // opens Google's sign-in window now, while it counts as part of the tap
+  signedIn.catch(()=>{});
   if(!submissionId) submissionId=newId();
   showOverlay("busy"); keepAwake(true);
   try{
+    await signedIn;
     const payload={
       submissionId,
-      capturedBy:store.get("userName"),
+      capturedBy:store.get("userName")||account.email,
       cards:cards.map(c=>({front:{data:c.front.data,mime:c.front.mime},back:c.back?{data:c.back.data,mime:c.back.mime}:null})),
       audio:audio?await blobToBase64(audio.blob):"",
       audioMime:audio?audio.mime:""
@@ -653,13 +867,44 @@ function clearCapture(){
 }
 
 /* ---------- settings ---------- */
-function openSettings(){
-  $("sUrl").value=apiUrl(); $("sKey").value=store.get("accessKey"); $("sName").value=store.get("userName");
-  $("sStatus").textContent=""; $("sStatus").className="status";
-  if(!$("settings").open) $("settings").showModal();
+function fillSettings(){
+  if(!account) return;
+  $("sAccount").textContent="Signed in as "+account.email+(account.sheet&&account.sheet.name?". Your Sheet: "+account.sheet.name:"");
+  const url=safeUrl(account.sheet&&account.sheet.url);
+  $("sSheet").classList.toggle("hidden",!url); if(url) $("sSheet").href=url;
+  const on=!!account.remindersOn;
+  $("sRemText").textContent=on?"On. You get an email each morning when follow-ups are due.":
+    "Get an email each morning with what's overdue or due soon. Google asks you to allow it once, in a new tab, with this same account.";
+  $("sRemLink").textContent=on?"Turn off morning email":"Turn on morning email";
+  $("sRemLink").href=remindersUrl()+(on?"?reminders=off":"");
 }
-function saveSettings(){
-  store.set("apiUrl",$("sUrl").value.trim()); store.set("accessKey",$("sKey").value.trim()); store.set("userName",$("sName").value.trim());
+function openSettings(){
+  if(!account){ showGate("signin"); return; }
+  $("sName").value=store.get("userName"); $("sLink").value="";
+  $("sStatus").textContent=""; $("sStatus").className="status";
+  fillSettings();
+  if(!$("settings").open) $("settings").showModal();
+  // Refresh quietly (for example after the morning email was turned on in another tab)
+  if(savedToken()) callAPI("init",{}).then(a=>{ account=a; fillSettings(); }).catch(()=>{});
+}
+function saveSettings(){ store.set("userName",$("sName").value.trim()); }
+async function settingsAction(btn,action,payload,busy){
+  const st=$("sStatus"); btn.disabled=true; st.className="status"; st.textContent=busy;
+  try{
+    const r=await callAPI(action,payload);
+    if(r&&r.email){ setAccount(r); fillSettings(); st.className="status ok"; st.textContent="Done. Your Sheet: "+(r.sheet&&r.sheet.name||""); }
+    else { st.className="status ok"; st.textContent=(r&&r.message)||"Done."; }
+  }catch(e){ st.className="status err"; st.textContent=e.message; }
+  finally{ btn.disabled=false; }
+}
+function signOut(){
+  forgetToken(); account=null; R=null;
+  try{ localStorage.removeItem("crm.email"); localStorage.removeItem("crm.name"); }catch(e){}
+  try{ if(oneTapReady) google.accounts.id.disableAutoSelect(); }catch(e){}   // no automatic sign-in straight after signing out
+  oneTapShown=false;   // offer One Tap again on the sign-in screen
+  $("whoLine").classList.add("hidden");
+  if($("settings").open) $("settings").close();
+  clearCapture(); showGate("signin");
 }
 
 /* ---------- wiring ---------- */
@@ -694,18 +939,26 @@ $("result").addEventListener("click",e=>{
   else if(b.id==="rerunBtn"){ rerunResearch(b); }
 });
 $("result").addEventListener("submit",e=>{ e.preventDefault(); saveEdit(e.target); });
-$("sSave").onclick=()=>{saveSettings();$("settings").close();toast("Settings saved");};
-$("sTest").onclick=async()=>{
-  saveSettings(); $("sStatus").className="status"; $("sStatus").textContent="Testing...";
-  try{const r=await callAPI("ping",{}); $("sStatus").className="status ok"; $("sStatus").textContent=r.message+" (version "+r.version+")";}
-  catch(e){ $("sStatus").className="status err"; $("sStatus").textContent=e.message; }
-};
+$("sSave").onclick=()=>{saveSettings();$("settings").close();};
+$("sName").onchange=saveSettings;
+$("sRerun").onclick=e=>settingsAction(e.currentTarget,"rerunFailed",{},"Re-running failed research. This can take a few minutes...");
+$("sRepair").onclick=e=>settingsAction(e.currentTarget,"repair",{},"Tidying your Sheet...");
+$("sLinkBtn").onclick=e=>{ const v=$("sLink").value.trim(); if(!v){ $("sStatus").className="status err"; $("sStatus").textContent="Paste the link of the Sheet first."; return; } settingsAction(e.currentTarget,"linkSheet",{url:v},"Checking the Sheet and adding any missing tabs..."); };
+$("sNewBtn").onclick=e=>{ if(confirm("Create a new, empty CRM Sheet and use it from now on? Your current Sheet stays in your Drive.")) settingsAction(e.currentTarget,"createSheet",{force:true},"Creating your new Sheet..."); };
+$("sSignOut").onclick=signOut;
+$("signInBtn").onclick=signIn;
+$("createSheetBtn").onclick=e=>{ const b=e.currentTarget; b.disabled=true; chooseSheet("createSheet",{},$("sheetStatus")).finally(()=>b.disabled=false); };
+$("haveSheetBtn").onclick=()=>{ $("linkBox").classList.toggle("hidden"); $("linkUrl").focus(); };
+$("linkSheetBtn").onclick=e=>{ const v=$("linkUrl").value.trim(); if(!v){ $("sheetStatus").className="status err"; $("sheetStatus").textContent="Paste the link of your Sheet first."; return; } const b=e.currentTarget; b.disabled=true; chooseSheet("linkSheet",{url:v},$("sheetStatus")).finally(()=>b.disabled=false); };
 window.addEventListener("beforeunload",e=>{
   if((cards.length||audio)&&$("result").classList.contains("hidden")){e.preventDefault();e.returnValue="";}
 });
 
 refresh();
-if(!apiUrl()) openSettings();
+// Start: if this tab still has a valid sign-in, carry on; otherwise show the sign-in button.
+if(!configured()) showGate("signin","The app isn't set up yet: add GOOGLE_CLIENT_ID and DEPLOYMENT_ID to index.html.");
+else if(savedToken()) signIn();
+else showGate("signin");
 </script>
 </body>
 </html>
